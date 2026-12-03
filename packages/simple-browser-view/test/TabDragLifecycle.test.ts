@@ -102,7 +102,7 @@ test('renders drag data for the staged tab', () => {
 test('renders fallback drag label for an untitled tab', () => {
   const state = { ...createState(), tabs: [createTab(2, '')] }
 
-  expect(RenderDragData.renderDragData(state, state)[2].label).toBe('Simple Browser')
+  expect(RenderDragData.renderDragData(state, state)[2]).toMatchObject({ label: 'Simple Browser' })
 })
 
 test('does not render drag data without a matching tab', () => {

@@ -39,7 +39,7 @@ export const test = async ({ electronApp, expect, page }: ElectronTestContext): 
   await expect(locator2).toBeVisible()
 
   const popup = page.locator('.Viewlet.DefineKeyBinding')
-  const firstKeybinding = keybindings.locator('.TableBody .TableRow').first()
+  const firstKeybinding = keybindings.locator('.TableBody .TableRow').nth(0)
   await firstKeybinding.dblclick()
   await expect(popup).toBeVisible()
   const locator3 = popup.locator('input')

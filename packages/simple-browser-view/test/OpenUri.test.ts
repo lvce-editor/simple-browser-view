@@ -16,35 +16,31 @@ const OpenUri = await import('../src/parts/OpenUri/OpenUri.ts')
 const Rpc = await import('../src/parts/ParentRpc/ParentRpc.ts')
 
 test('openUri - without options', async () => {
-  // @ts-ignore
-  Rpc.invoke.mockResolvedValue(undefined)
+  jest.mocked(Rpc.invoke).mockResolvedValue(undefined)
   await OpenUri.openUri('/test/file.txt')
   expect(Rpc.invoke).toHaveBeenCalledTimes(1)
   expect(Rpc.invoke).toHaveBeenCalledWith('Main.openUri', '/test/file.txt', true, {})
 })
 
 test('openUri - with preview', async () => {
-  // @ts-ignore
-  Rpc.invoke.mockImplementation(() => {})
-  await OpenUri.openUri('/test/file.txt', true)
+  jest.mocked(Rpc.invoke).mockResolvedValue(undefined)
+  await OpenUri.openUri('/test/file.txt', { focus: true })
   expect(Rpc.invoke).toHaveBeenCalledTimes(1)
   expect(Rpc.invoke).toHaveBeenCalledWith('Main.openUri', '/test/file.txt', true, {})
 })
 
 test('openUri - with options', async () => {
-  // @ts-ignore
-  Rpc.invoke.mockImplementation(() => {})
+  jest.mocked(Rpc.invoke).mockResolvedValue(undefined)
   const options = {
     selections: new Uint32Array([1, 0, 1, 0]),
   }
-  await OpenUri.openUri('/test/file.txt', false, options)
+  await OpenUri.openUri('/test/file.txt', { focus: false, props: options })
   expect(Rpc.invoke).toHaveBeenCalledTimes(1)
   expect(Rpc.invoke).toHaveBeenCalledWith('Main.openUri', '/test/file.txt', false, options)
 })
 
 test('openUri - error', async () => {
-  // @ts-ignore
-  Rpc.invoke.mockImplementation(() => {
+  jest.mocked(Rpc.invoke).mockImplementation(() => {
     throw new Error('Failed to open file')
   })
   await expect(OpenUri.openUri('/test/file.txt')).rejects.toThrow('Failed to open file')

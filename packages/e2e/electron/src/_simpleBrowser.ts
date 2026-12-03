@@ -65,6 +65,7 @@ export const show = async (page: Page): Promise<void> => {
   const quickPick = page.locator('.QuickPick')
   const input = quickPick.locator('input')
   let lastError: unknown
+  // eslint-disable-next-line e2e/no-manual-retry -- Reopen a palette dismissed by startup hydration as an observable user action.
   for (let attempt = 0; attempt < 3; attempt++) {
     await page.keyboard.press('Escape')
     await page.keyboard.press(shortcut)
@@ -83,7 +84,7 @@ export const show = async (page: Page): Promise<void> => {
   const command = quickPick.getByRole('option', { exact: true, name: 'Simple Browser: Open' })
   await command.waitFor({ state: 'visible' })
   await page.keyboard.press('Enter')
-  await page.locator('.SimpleBrowser').last().waitFor({ state: 'visible' })
+  await page.locator('.SimpleBrowser').nth(-1).waitFor({ state: 'visible' })
   await waitForWebContentsPage(page, 'https://example.com')
   await page.locator('.SimpleBrowserHeader .MaskIconRefresh').waitFor({ state: 'visible' })
 }

@@ -1,7 +1,8 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
+import { create } from '../src/parts/Create/Create.ts'
 
-const createWebContentsView = jest.fn<(restoreId: number, fallThroughKeyBindings: readonly any[]) => Promise<number>>().mockResolvedValue(42)
-const setFallthroughKeyBindings = jest.fn<(id: number, fallThroughKeyBindings: readonly any[]) => Promise<void>>().mockResolvedValue(undefined)
+const createWebContentsView = jest.fn<(restoreId: number, fallThroughKeyBindings: readonly unknown[]) => Promise<number>>().mockResolvedValue(42)
+const setFallthroughKeyBindings = jest.fn<(id: number, fallThroughKeyBindings: readonly unknown[]) => Promise<void>>().mockResolvedValue(undefined)
 const resizeWebContentsView = jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
 const setIframeSrc = jest.fn<(id: number, iframeSrc: string) => Promise<void>>().mockResolvedValue(undefined)
 const getStats = jest.fn<() => Promise<{ canGoBack: boolean; canGoForward: boolean; title: string }>>().mockResolvedValue({
@@ -10,7 +11,7 @@ const getStats = jest.fn<() => Promise<{ canGoBack: boolean; canGoForward: boole
   title: 'Example',
 })
 
-const { promise: keyBindingsPromise, resolve: resolveKeyBindings } = Promise.withResolvers<readonly any[]>()
+const { promise: keyBindingsPromise, resolve: resolveKeyBindings } = Promise.withResolvers<readonly unknown[]>()
 
 jest.unstable_mockModule('../src/parts/ElectronWebContentsView/ElectronWebContentsView.ts', () => ({
   createWebContentsView,
@@ -37,7 +38,7 @@ jest.unstable_mockModule('../src/parts/Preferences/Preferences.ts', () => ({
 
 jest.unstable_mockModule('../src/parts/SimpleBrowserPreferences/SimpleBrowserPreferences.ts', () => ({
   getDefaultUrl: jest.fn(() => 'https://example.com'),
-  getShortCuts: jest.fn<() => Promise<readonly any[]>>().mockResolvedValue([]),
+  getShortCuts: jest.fn<() => Promise<readonly unknown[]>>().mockResolvedValue([]),
 }))
 
 const LoadContent = await import('../src/parts/LoadContent/LoadContent.ts')
@@ -49,14 +50,10 @@ beforeEach(() => {
 test('starts native view creation while worker preferences are loading', async () => {
   const loading = LoadContent.loadContent(
     {
+      ...create(7, 10, 20, 800, 600),
       headerHeight: 40,
-      height: 600,
-      uid: 7,
       uri: 'simple-browser://',
-      width: 800,
-      x: 10,
-      y: 20,
-    } as any,
+    },
     undefined,
   )
 
@@ -83,13 +80,10 @@ test('restores a native view with its keybindings set on the returned view ID', 
 
   await LoadContent.loadContent(
     {
+      ...create(7, 10, 20, 800, 600),
       headerHeight: 40,
-      height: 600,
       uri: 'simple-browser://7',
-      width: 800,
-      x: 10,
-      y: 20,
-    } as any,
+    },
     { iframeSrc: 'https://restored.example' },
   )
 

@@ -25,7 +25,8 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
   },
   'escape-keeps-text': async ({ address, expect, suggestions }): Promise<void> => {
     await address.fill('known')
-    await expect(suggestions.first()).toBeVisible()
+    const firstSuggestion = suggestions.nth(0)
+    await expect(firstSuggestion).toBeVisible()
     await address.press('Escape')
     await expect(suggestions).toHaveCount(0)
     await expect(address).toHaveValue('known')
@@ -33,7 +34,8 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
   },
   'explicit-selection': async ({ address, browser, electronApp, expect, suggestions }): Promise<void> => {
     await address.fill('known')
-    await expect(suggestions.first()).toContainText('known first')
+    const firstSuggestion2 = suggestions.nth(0)
+    await expect(firstSuggestion2).toContainText('known first')
     await expect.poll(() => electronApp.evaluate(() => globalThis['suggestionQueries'])).toContain('known')
     expect(await electronApp.evaluate(() => globalThis['suggestionCompletions'])).not.toContain('known')
     await electronApp.evaluate(() => globalThis['suggestionReleases']['known']())
@@ -45,7 +47,8 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
   },
   'full-width-dismissal': async ({ address, expect, page, suggestions }): Promise<void> => {
     await address.fill('known')
-    await expect(suggestions.first()).toBeVisible()
+    const firstSuggestion3 = suggestions.nth(0)
+    await expect(firstSuggestion3).toBeVisible()
     await Fixture.toggle(page)
     await expect(suggestions).toHaveCount(0)
     const locator1 = page.locator('.BrowserFullWidth')
@@ -53,11 +56,13 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
   },
   'local-history': async ({ address, expect, suggestions }): Promise<void> => {
     await address.fill('known')
-    await expect(suggestions.first()).toContainText('known first')
+    const firstSuggestion4 = suggestions.nth(0)
+    await expect(firstSuggestion4).toContainText('known first')
   },
   'mouse-selection': async ({ address, expect, suggestions }): Promise<void> => {
     await address.fill('known')
-    await expect(suggestions.first()).toContainText('known first')
+    const firstSuggestion5 = suggestions.nth(0)
+    await expect(firstSuggestion5).toContainText('known first')
     await address.fill('https://known.example')
     await Fixture.pressControl(suggestions.filter({ hasText: 'https://known.example/article' }))
     await expect(address).toHaveValue('https://known.example/article')
@@ -65,9 +70,11 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
   },
   'provider-failure': async ({ address, electronApp, expect, suggestions }): Promise<void> => {
     await address.fill('offline')
-    await expect(suggestions.first()).toContainText('offline local')
+    const firstSuggestion6 = suggestions.nth(0)
+    await expect(firstSuggestion6).toContainText('offline local')
     await expect.poll(() => electronApp.evaluate(() => globalThis['suggestionCompletions'])).toContain('offline')
-    await expect(suggestions.first()).toContainText('offline local')
+    const firstSuggestion7 = suggestions.nth(0)
+    await expect(firstSuggestion7).toContainText('offline local')
     await expect(address).toBeFocused()
   },
   'short-input': async ({ address, electronApp, expect, suggestions }): Promise<void> => {
@@ -136,14 +143,13 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
       return Response.json([query, [query + ' result']])
     })
   }, scenario)
-  const fixture = await Fixture.start(
-    context,
-    { 'simpleBrowser.suggestions': scenario !== 'disabled' },
-    {
+  const fixture = await Fixture.start(context, {
+    preferences: { 'simpleBrowser.suggestions': scenario !== 'disabled' },
+    storage: {
       'simple-browser-history': JSON.stringify([{ date: Date.now(), url: 'https://known.example/article' }]),
       'simple-browser-search-history': JSON.stringify(['known first', 'known second', 'offline local']),
     },
-  )
+  })
   await fixture.guest.route('https://known.example/**', (route) => route.fulfill({ body: '<h1>Typed address</h1>', contentType: 'text/html' }))
   const { electronApp } = fixture
   try {

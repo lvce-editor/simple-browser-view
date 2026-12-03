@@ -23,7 +23,8 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
     await link.click({ modifiers: ['Control'] })
     await expect(tabs).toHaveCount(2)
     await expect(address).toHaveValue(`${server.url}/one`)
-    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+    const firstTab = tabs.nth(0)
+    await expect(firstTab).toHaveAttribute('aria-selected', 'true')
     await expect
       .poll(() =>
         electronApp.evaluate(
@@ -59,7 +60,8 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
     await link.click({ button: 'middle' })
     await expect(tabs).toHaveCount(2)
     await expect(address).toHaveValue(`${server.url}/one`)
-    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+    const firstTab2 = tabs.nth(0)
+    await expect(firstTab2).toHaveAttribute('aria-selected', 'true')
     await expect
       .poll(() =>
         electronApp.evaluate(
@@ -78,8 +80,10 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
     await guest.evaluate(() => {
       document.title = 'Updated title'
     })
-    await expect(tabs.first()).toHaveAttribute('aria-label', 'Updated title')
-    await expect(tabs.first().getByRole('button', { exact: true, name: 'Close Updated title' })).toBeVisible()
+    const firstTab3 = tabs.nth(0)
+    await expect(firstTab3).toHaveAttribute('aria-label', 'Updated title')
+    const targetLocator = tabs.nth(0).getByRole('button', { exact: true, name: 'Close Updated title' })
+    await expect(targetLocator).toBeVisible()
     await expect(browser).toBeAttached()
   },
   'push-state': async ({ address, browser, expect, guest, server }): Promise<void> => {

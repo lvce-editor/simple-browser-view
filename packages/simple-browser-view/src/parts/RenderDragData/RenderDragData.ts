@@ -1,6 +1,7 @@
+import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import type { SimpleBrowserState } from '../SimpleBrowserState/SimpleBrowserState.ts'
 
-export const renderDragData = (oldState: SimpleBrowserState, newState: SimpleBrowserState): readonly any[] => {
+export const renderDragData = (oldState: SimpleBrowserState, newState: SimpleBrowserState): RenderCommand | readonly [] => {
   const { draggedBrowserViewId, tabs, uid } = newState
   const tab = tabs.find((candidate) => candidate.browserViewId === draggedBrowserViewId)
   if (!tab) {

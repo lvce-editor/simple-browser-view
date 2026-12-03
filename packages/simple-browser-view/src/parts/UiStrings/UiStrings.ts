@@ -1,0 +1,7 @@
+export const Back = 'Back'
+export const Close = 'Close'
+export const Forward = 'Forward'
+export const NewTab = 'New Tab'
+export const OpenExternal = 'Open External'
+export const Reload = 'Reload'
+export const ToggleDeveloperTools = 'Toggle Developer Tools'

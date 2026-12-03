@@ -16,7 +16,7 @@ export interface SimpleBrowserState {
   readonly inputValue: string
   readonly isLoading: boolean
   readonly overlayIds: readonly string[]
-  readonly shortcuts: readonly any[]
+  readonly shortcuts: readonly unknown[]
   readonly suggestionsEnabled: boolean
   readonly tabDropIndex: number
   readonly tabs: readonly SimpleBrowserTab[]

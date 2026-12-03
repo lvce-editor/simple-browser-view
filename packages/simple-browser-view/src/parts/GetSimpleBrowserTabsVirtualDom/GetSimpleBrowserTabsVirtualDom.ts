@@ -5,6 +5,7 @@ import * as AriaRoles from '../AriaRoles/AriaRoles.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as MergeClassNames from '../MergeClassNames/MergeClassNames.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts'
 
 const defaultTitle = 'Simple Browser'
@@ -29,11 +30,11 @@ const addIconNode: VirtualDomNode = {
 }
 
 const newTabButtonNode: VirtualDomNode = {
-  'aria-label': 'New Tab',
+  'aria-label': UiStrings.NewTab,
   childCount: 1,
   className: ClassNames.IconButton,
   onClick: DomEventListenerFunctions.HandleClickNewTab,
-  title: 'New Tab',
+  title: UiStrings.NewTab,
   type: VirtualDomElements.Button,
 }
 
@@ -97,7 +98,7 @@ const renderTab = (
       className: ClassNames.EditorTabCloseButton,
       'data-id': String(tab.browserViewId),
       onClick: DomEventListenerFunctions.HandleClickCloseTab,
-      title: 'Close',
+      title: UiStrings.Close,
       type: VirtualDomElements.Button,
     },
     closeIconNode,
