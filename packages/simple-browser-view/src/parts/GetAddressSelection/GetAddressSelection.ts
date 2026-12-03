@@ -6,6 +6,7 @@ export interface AddressSelection {
 export const getAddressSelection = (
   focused: boolean,
   value: string,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Keep the positional renderer worker command arguments.
   hasSuggestions: boolean = false,
   restoredSelection?: AddressSelection,
 ): AddressSelection => {

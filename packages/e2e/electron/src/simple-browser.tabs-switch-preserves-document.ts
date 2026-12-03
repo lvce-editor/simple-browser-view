@@ -1,5 +1,6 @@
 import type { ElectronTestContext } from './_responseTest.ts'
-import { run } from './_tabsCases.ts'
+import { run as verifyBrowserScenario } from './_tabsCases.ts'
 
 export const name = 'simple-browser.tabs-switch-preserves-document'
-export const test = (context: ElectronTestContext): Promise<void> => run(context, 'switch-preserves-document')
+export const test = ({ electronApp, expect, page }: ElectronTestContext): Promise<void> =>
+  verifyBrowserScenario({ electronApp, expect, page }, 'switch-preserves-document')

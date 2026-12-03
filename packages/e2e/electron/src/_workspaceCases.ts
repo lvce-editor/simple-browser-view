@@ -125,8 +125,7 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
       globalThis.document.dispatchEvent(new Event('pointerleave'))
     })
     await expect.poll(() => page.evaluate(() => globalThis.localStorage.getItem('Layout'))).not.toBeNull()
-    const layout = await page.evaluate(() => JSON.parse(globalThis.localStorage.getItem('Layout')!))
-    const { browserFullWidth } = layout
+    const { browserFullWidth } = await page.evaluate(() => JSON.parse(globalThis.localStorage.getItem('Layout')!))
     expect(browserFullWidth).toBeUndefined()
     await page.reload()
     const locator16 = page.locator('.Workbench')
@@ -158,7 +157,9 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
 }
 
 export const run = async (context: ElectronTestContext, scenario: string): Promise<void> => {
-  const fixture = await Fixture.start(context, scenario === 'gesture-disabled' ? { 'simpleBrowser.fullWidth.doubleControlEnabled': false } : {})
+  const fixture = await Fixture.start(context, {
+    preferences: scenario === 'gesture-disabled' ? { 'simpleBrowser.fullWidth.doubleControlEnabled': false } : {},
+  })
 
   try {
     if (!cases[scenario]) throw new Error('Unknown browser scenario: ' + scenario)

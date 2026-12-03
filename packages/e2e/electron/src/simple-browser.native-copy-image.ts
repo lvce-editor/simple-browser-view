@@ -1,5 +1,6 @@
 import type { ElectronTestContext } from './_responseTest.ts'
-import { run } from './_nativeCases.ts'
+import { run as verifyBrowserScenario } from './_nativeCases.ts'
 
 export const name = 'simple-browser.native-copy-image'
-export const test = async (context: ElectronTestContext): Promise<void> => run(context, 'copy-image')
+export const test = async ({ electronApp, expect, page }: ElectronTestContext): Promise<void> =>
+  verifyBrowserScenario({ electronApp, expect, page }, 'copy-image')

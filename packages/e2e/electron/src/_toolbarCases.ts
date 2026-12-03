@@ -50,8 +50,9 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
         break
       }
       case 'mute-tab': {
-        await Fixture.tabMenu(page, tabs.first(), 'Mute Tab')
-        await expect(tabs.first().getByRole('button', { exact: true, name: 'Unmute tab' })).toBeVisible()
+        await Fixture.tabMenu(page, tabs.nth(0), 'Mute Tab')
+        const targetLocator = tabs.nth(0).getByRole('button', { exact: true, name: 'Unmute tab' })
+        await expect(targetLocator).toBeVisible()
         await expect
           .poll(() =>
             electronApp.evaluate(
@@ -64,7 +65,7 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
             ),
           )
           .toBe(true)
-        await Fixture.tabMenu(page, tabs.first(), 'Unmute Tab')
+        await Fixture.tabMenu(page, tabs.nth(0), 'Unmute Tab')
         await expect
           .poll(() =>
             electronApp.evaluate(

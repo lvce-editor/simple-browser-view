@@ -15,13 +15,13 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
     await newTab('/two')
     await newTab('/three')
     await expect(tabs).toHaveCount(3)
-    await Fixture.pressControl(tabs.first().getByRole('button', { exact: true, name: 'Close One' }))
+    await Fixture.pressControl(tabs.nth(0).getByRole('button', { exact: true, name: 'Close One' }))
     await expect(address).toHaveValue(`${server.url}/three`)
     await expect(tabs).toHaveCount(2)
   },
   'close-last': async ({ address, expect, guest, tabs }): Promise<void> => {
     await guest.locator('#draft').fill('keep first draft')
-    await Fixture.pressControl(tabs.first().getByRole('button', { exact: true, name: 'Close One' }))
+    await Fixture.pressControl(tabs.nth(0).getByRole('button', { exact: true, name: 'Close One' }))
     await expect(tabs).toHaveCount(1)
     await expect(address).toHaveValue('')
     await expect(address).toBeFocused()
@@ -70,14 +70,14 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
     await newTab('/two')
     await newTab('/three')
     await expect(tabs).toHaveCount(3)
-    await Fixture.pressControl(tabs.first())
+    await Fixture.pressControl(tabs.nth(0))
     await address.focus()
     await address.press('Control+Shift+Tab')
     await expect(address).toHaveValue(`${server.url}/three`)
   },
   duplicate: async ({ address, expect, guest, page, server, tabs }): Promise<void> => {
     await guest.locator('#draft').fill('keep first draft')
-    await Fixture.tabMenu(page, tabs.first(), 'Duplicate Tab')
+    await Fixture.tabMenu(page, tabs.nth(0), 'Duplicate Tab')
     await expect(tabs).toHaveCount(2)
     await expect(address).toHaveValue(`${server.url}/one`)
     const duplicate = tabs.nth(1)
@@ -107,7 +107,7 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
     await expect(tabs).toHaveCount(3)
     for (let index = 0; index < 9; index++) await newTab(`/two?tab=${index}`)
     const strip = await browser.locator('.SimpleBrowserTabs').boundingBox()
-    const active = await tabs.last().boundingBox()
+    const active = await tabs.nth(-1).boundingBox()
     expect(active!.x).toBeGreaterThanOrEqual(strip!.x)
     expect(active!.x + active!.width).toBeLessThanOrEqual(strip!.x + strip!.width + 1)
   },
@@ -117,7 +117,7 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
     await newTab('/three')
     await expect(tabs).toHaveCount(3)
     const before = requests.filter((path) => path === '/one').length
-    await Fixture.tabMenu(page, tabs.first(), 'Reload Tab')
+    await Fixture.tabMenu(page, tabs.nth(0), 'Reload Tab')
     await expect.poll(() => requests.filter((path) => path === '/one').length).toBeGreaterThan(before)
     await expect(address).toHaveValue(`${server.url}/three`)
   },
@@ -127,7 +127,7 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
     await newTab('/two')
     await newTab('/three')
     await expect(tabs).toHaveCount(3)
-    await Fixture.pressControl(tabs.first())
+    await Fixture.pressControl(tabs.nth(0))
     await expect(address).toHaveValue(`${server.url}/one`)
     const locator1 = guest.locator('#draft')
     await expect(locator1).toHaveValue('keep first draft')

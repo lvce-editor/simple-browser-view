@@ -24,10 +24,9 @@ const cases: Record<string, (fixture: NativeFixture) => Promise<void>> = {
           const items = await api.read()
           for (const item of items) {
             const type = item.types.find((value) => value.startsWith('image/'))
-            if (type) {
-              const blob = await item.getType(type)
-              if (blob.size > 0) return true
-            }
+            if (!type) continue
+            const blob = await item.getType(type)
+            if (blob.size > 0) return true
           }
           return false
         }),
@@ -180,7 +179,8 @@ const cases: Record<string, (fixture: NativeFixture) => Promise<void>> = {
     await choose('Open Image in New Tab')
     await expect(tabs).toHaveCount(2)
     await expect(address).toHaveValue(`${server.url}/one`)
-    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+    const firstTab = tabs.nth(0)
+    await expect(firstTab).toHaveAttribute('aria-selected', 'true')
   },
   'open-link-background': async ({ address, choose, expect, openMenu, server, tabs }): Promise<void> => {
     const entries = await openMenu('a[href="/two"]:not([target])')

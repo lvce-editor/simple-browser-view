@@ -1,3 +1,4 @@
+import type { BrowserViewStats } from '../BrowserViewStats/BrowserViewStats.ts'
 import * as EmbedsWorker from '../EmbedsWorker/EmbedsWorker.ts'
 import * as GetWindowZoomLevel from '../GetWindowZoomLevel/GetWindowZoomLevel.ts'
 import * as GetZoomLevelPercent from '../GetZoomLevelPercent/GetZoomLevelPercent.ts'
@@ -26,10 +27,10 @@ export const hide = (id: number): Promise<void> => {
   return EmbedsWorker.invoke('ElectronWebContentsView.hide', id)
 }
 
-export const setFallthroughKeyBindings = (id: number, fallthroughKeyBindings: readonly any[]): Promise<void> => {
+export const setFallthroughKeyBindings = (id: number, fallthroughKeyBindings: readonly (number | string)[]): Promise<void> => {
   return EmbedsWorker.invoke('ElectronWebContentsView.setFallthroughKeyBindings', id, fallthroughKeyBindings)
 }
 
-export const getStats = (id: number): Promise<any> => {
-  return EmbedsWorker.invoke('ElectronWebContentsView.getStats', id)
+export const getStats = (id: number): Promise<BrowserViewStats> => {
+  return EmbedsWorker.invoke<BrowserViewStats>('ElectronWebContentsView.getStats', id)
 }

@@ -4,7 +4,7 @@ import * as Fixture from './_browserFixture.ts'
 export const name = 'simple-browser.migrated-toolbar-menu'
 
 export const test = async ({ electronApp, expect, page }: ElectronTestContext): Promise<void> => {
-  const fixture = await Fixture.start({ electronApp, expect, page }, { 'simpleBrowser.tabs.enabled': true })
+  const fixture = await Fixture.start({ electronApp, expect, page }, { preferences: { 'simpleBrowser.tabs.enabled': true } })
   try {
     const menuButton = page.locator('.SimpleBrowserMenuButton')
     await expect(menuButton).toHaveAttribute('aria-label', 'Customize and control Simple Browser')

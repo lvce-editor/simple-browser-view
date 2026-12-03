@@ -8,21 +8,24 @@ import * as KeyBindingsInitial from '../KeyBindingsInitial/KeyBindingsInitial.ts
 import * as Preferences from '../Preferences/Preferences.ts'
 import * as SimpleBrowserPreferences from '../SimpleBrowserPreferences/SimpleBrowserPreferences.ts'
 
-const getId = (idPart: any): number => {
+const getId = (idPart: string): number => {
   if (!idPart) {
     return 0
   }
   return Number.parseInt(idPart)
 }
 
-const getUrlFromSavedState = (savedState: any): string => {
+const getUrlFromSavedState = (savedState: { readonly iframeSrc?: string } | null | undefined): string => {
   if (savedState && savedState.iframeSrc) {
     return savedState.iframeSrc
   }
   return SimpleBrowserPreferences.getDefaultUrl()
 }
 
-export const loadContent = async (state: SimpleBrowserState, savedState: any): Promise<SimpleBrowserState> => {
+export const loadContent = async (
+  state: SimpleBrowserState,
+  savedState: { readonly iframeSrc?: string } | null | undefined,
+): Promise<SimpleBrowserState> => {
   const { headerHeight, height, uri, width, x, y } = state
   const idPart = uri.slice('simple-browser://'.length)
   const id = getId(idPart)
@@ -32,7 +35,7 @@ export const loadContent = async (state: SimpleBrowserState, savedState: any): P
   const browserViewWidth = width
   const browserViewHeight = height - headerHeight
   const keyBindingsPromise = KeyBindingsInitial.getKeyBindings()
-  const suggestionsEnabledPromise = Preferences.get('simpleBrowser.suggestions')
+  const suggestionsEnabledPromise = Preferences.get<boolean>('simpleBrowser.suggestions')
   const shortcutsPromise = SimpleBrowserPreferences.getShortCuts()
 
   // Start creating the native view while worker preferences are loading. The keybindings are set

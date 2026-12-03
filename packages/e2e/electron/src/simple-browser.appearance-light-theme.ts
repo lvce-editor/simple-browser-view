@@ -1,5 +1,6 @@
 import type { ElectronTestContext } from './_responseTest.ts'
-import { run } from './_appearanceCases.ts'
+import { run as verifyBrowserScenario } from './_appearanceCases.ts'
 
 export const name = 'simple-browser.appearance-light-theme'
-export const test = (context: ElectronTestContext): Promise<void> => run(context, 'light-theme')
+export const test = ({ electronApp, expect, page }: ElectronTestContext): Promise<void> =>
+  verifyBrowserScenario({ electronApp, expect, page }, 'light-theme')

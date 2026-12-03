@@ -7,7 +7,7 @@ const mockRpc = {
 }
 
 const mockWebWorkerRpcClient = {
-  create: jest.fn(),
+  create: jest.fn<(options: object) => Promise<typeof mockRpc>>(),
 }
 
 beforeEach(() => {
@@ -27,7 +27,6 @@ const Listen = await import('../src/parts/Listen/Listen.ts')
 const RpcRegistry = await import('../src/parts/RpcRegistry/RpcRegistry.ts')
 
 test('listen - creates rpc client and sets it', async () => {
-  // @ts-ignore
   mockWebWorkerRpcClient.create.mockResolvedValue(mockRpc)
 
   await Listen.listen()

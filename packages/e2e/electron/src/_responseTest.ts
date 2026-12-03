@@ -12,7 +12,7 @@ interface ResponseTestOptions extends TestServer.TestResponse {
   readonly expectedText: string
 }
 
-export const run = async ({ expect, page }: ElectronTestContext, { expectedText, ...response }: ResponseTestOptions): Promise<void> => {
+export const verifyResponse = async ({ expect, page }: ElectronTestContext, { expectedText, ...response }: ResponseTestOptions): Promise<void> => {
   const server = await TestServer.start(TestServer.respond(response))
   try {
     await SimpleBrowser.show(page)

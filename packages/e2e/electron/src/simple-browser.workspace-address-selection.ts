@@ -1,5 +1,6 @@
 import type { ElectronTestContext } from './_responseTest.ts'
-import { run } from './_workspaceCases.ts'
+import { run as verifyBrowserScenario } from './_workspaceCases.ts'
 
 export const name = 'simple-browser.workspace-address-selection'
-export const test = (context: ElectronTestContext): Promise<void> => run(context, 'address-selection')
+export const test = ({ electronApp, expect, page }: ElectronTestContext): Promise<void> =>
+  verifyBrowserScenario({ electronApp, expect, page }, 'address-selection')

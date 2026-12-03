@@ -4,7 +4,7 @@ import * as Fixture from './_browserFixture.ts'
 export const name = 'simple-browser.migrated-tab-pointerdown'
 
 export const test = async ({ electronApp, expect, page }: ElectronTestContext): Promise<void> => {
-  const fixture = await Fixture.start({ electronApp, expect, page }, { 'simpleBrowser.tabs.enabled': true })
+  const fixture = await Fixture.start({ electronApp, expect, page }, { preferences: { 'simpleBrowser.tabs.enabled': true } })
   try {
     await Fixture.pressControl(page.getByRole('button', { exact: true, name: 'New Tab' }))
 

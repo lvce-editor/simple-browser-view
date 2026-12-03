@@ -77,8 +77,10 @@ export const reset = async ({ electronApp, page }: ElectronTestContext, preferen
 
 export const start = async (
   context: ElectronTestContext,
-  preferences: Readonly<Record<string, unknown>> = {},
-  storage: Readonly<Record<string, string>> = {},
+  {
+    preferences = {},
+    storage = {},
+  }: { readonly preferences?: Readonly<Record<string, unknown>>; readonly storage?: Readonly<Record<string, string>> } = {},
 ): Promise<BrowserFixture> => {
   const artifactDirectory = join(process.cwd(), '.test-with-playwright', 'artifacts')
   await mkdir(artifactDirectory, { recursive: true })
@@ -122,7 +124,7 @@ export const start = async (
     await SimpleBrowser.show(context.page)
     const activeServer = server
     const guest = await SimpleBrowser.openUrl(context.page, `${server.url}/one`)
-    const browser = context.page.locator('.SimpleBrowser').last()
+    const browser = context.page.locator('.SimpleBrowser').nth(-1)
     return {
       ...context,
       address: browser.locator('.SimpleBrowserHeader input.InputBox'),
@@ -150,7 +152,7 @@ export const start = async (
 
 export const toggle = async (page: Page): Promise<void> => {
   const wasExpanded = (await page.locator('.BrowserFullWidth').count()) > 0
-  await pressControl(page.locator('.SimpleBrowserFullWidthButton').last())
+  await pressControl(page.locator('.SimpleBrowserFullWidthButton').nth(-1))
   await page.waitForFunction((previous) => Boolean(document.querySelector('.BrowserFullWidth')) !== previous, wasExpanded)
 }
 

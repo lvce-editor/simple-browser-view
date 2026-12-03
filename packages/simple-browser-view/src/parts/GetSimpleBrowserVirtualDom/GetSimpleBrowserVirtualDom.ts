@@ -5,6 +5,7 @@ import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEven
 import * as GetSimpleBrowserTabsVirtualDom from '../GetSimpleBrowserTabsVirtualDom/GetSimpleBrowserTabsVirtualDom.ts'
 import * as HtmlInputType from '../HtmlInputType/HtmlInputType.ts'
 import * as MergeClassNames from '../MergeClassNames/MergeClassNames.ts'
+import * as UiStrings from '../UiStrings/UiStrings.ts'
 import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts'
 
 const simpleBrowserNode: VirtualDomNode = {
@@ -29,7 +30,7 @@ const backButtonNode: VirtualDomNode = {
   childCount: 1,
   className: ClassNames.IconButton,
   onClick: DomEventListenerFunctions.HandleClickBackward,
-  title: 'Back',
+  title: UiStrings.Back,
   type: VirtualDomElements.Button,
 }
 
@@ -43,7 +44,7 @@ const forwardButtonNode: VirtualDomNode = {
   childCount: 1,
   className: ClassNames.IconButton,
   onClick: DomEventListenerFunctions.HandleClickForward,
-  title: 'Forward',
+  title: UiStrings.Forward,
   type: VirtualDomElements.Button,
 }
 
@@ -57,7 +58,7 @@ const reloadButtonNode: VirtualDomNode = {
   childCount: 1,
   className: ClassNames.IconButton,
   onClick: DomEventListenerFunctions.HandleClickReload,
-  title: 'Reload',
+  title: UiStrings.Reload,
   type: VirtualDomElements.Button,
 }
 
@@ -70,7 +71,7 @@ const openExternalButtonNode: VirtualDomNode = {
   childCount: 1,
   className: ClassNames.IconButton,
   onClick: DomEventListenerFunctions.HandleClickOpenExternal,
-  title: 'Open External',
+  title: UiStrings.OpenExternal,
   type: VirtualDomElements.Button,
 }
 
@@ -84,7 +85,7 @@ const openDevtoolsButtonNode: VirtualDomNode = {
   childCount: 1,
   className: ClassNames.IconButton,
   onClick: DomEventListenerFunctions.HandleClickOpenDevtools,
-  title: 'Toggle Developer Tools',
+  title: UiStrings.ToggleDeveloperTools,
   type: VirtualDomElements.Button,
 }
 

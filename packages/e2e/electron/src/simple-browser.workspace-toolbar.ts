@@ -3,9 +3,9 @@ import * as Fixture from './_browserFixture.ts'
 
 export const name = 'simple-browser.workspace-toolbar'
 
-export const test = async (context: ElectronTestContext): Promise<void> => {
-  const fixture = await Fixture.start(context)
-  const { browser, expect, page } = fixture
+export const test = async ({ electronApp, expect, page }: ElectronTestContext): Promise<void> => {
+  const fixture = await Fixture.start({ electronApp, expect, page })
+  const { browser } = fixture
   try {
     const originalBounds = await page.locator('.Main').boundingBox()
     await Fixture.toggle(page)

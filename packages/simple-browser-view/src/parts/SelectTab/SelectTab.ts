@@ -5,7 +5,7 @@ import * as SimpleBrowserTabs from '../SimpleBrowserTabs/SimpleBrowserTabs.ts'
 export const selectTab = async (state: SimpleBrowserState, browserViewIdRaw: string): Promise<SimpleBrowserState> => {
   const { browserViewId: activeBrowserViewId, tabs } = state
   const browserViewId = Number.parseInt(browserViewIdRaw)
-  if (!Number.isFinite(browserViewId) || browserViewId === activeBrowserViewId) {
+  if (browserViewId === activeBrowserViewId || !Number.isFinite(browserViewId)) {
     return state
   }
   const tab = tabs.find((candidate) => candidate.browserViewId === browserViewId)
