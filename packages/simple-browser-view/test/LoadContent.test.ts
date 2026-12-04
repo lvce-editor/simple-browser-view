@@ -48,6 +48,11 @@ beforeEach(() => {
 })
 
 test('starts native view creation while worker preferences are loading', async () => {
+  const viewCreated = Promise.withResolvers<void>()
+  createWebContentsView.mockImplementationOnce(async () => {
+    viewCreated.resolve()
+    return 42
+  })
   const loading = LoadContent.loadContent(
     {
       ...create(7, 10, 20, 800, 600),
@@ -57,7 +62,7 @@ test('starts native view creation while worker preferences are loading', async (
     undefined,
   )
 
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await viewCreated.promise
 
   expect(createWebContentsView).toHaveBeenCalledWith(0, [])
   expect(setIframeSrc).not.toHaveBeenCalled()
