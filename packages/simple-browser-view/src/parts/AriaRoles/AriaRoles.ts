@@ -1,2 +1,8 @@
+export const Dialog = 'dialog'
+export const ListBox = 'listbox'
+export const Option = 'option'
+export const Search = 'search'
+export const Status = 'status'
 export const Tab = 'tab'
 export const TabList = 'tablist'
+export const Tooltip = 'tooltip'

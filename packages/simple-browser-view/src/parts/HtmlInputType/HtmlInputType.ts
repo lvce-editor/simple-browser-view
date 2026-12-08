@@ -1,1 +1,6 @@
+export const Button = 'button'
+export const Password = 'password'
+export const Search = 'search'
+export const Submit = 'submit'
+export const Text = 'text'
 export const Url = 'url'
