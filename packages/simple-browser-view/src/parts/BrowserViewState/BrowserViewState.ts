@@ -1,6 +1,7 @@
 import type { BrowserSuggestion } from '../BrowserSuggestion/BrowserSuggestion.ts'
 import type { BrowserTab } from '../BrowserTab/BrowserTab.ts'
 import type { HistoryEntry } from '../HistoryEntry/HistoryEntry.ts'
+import type { SearchShortcut } from '../IframeSrc/IframeSrc.ts'
 import type { LoginChallenge } from '../LoginChallenge/LoginChallenge.ts'
 import type { TabHover } from '../TabHover/TabHover.ts'
 
@@ -46,7 +47,7 @@ export interface BrowserViewState {
   readonly searchHistory: readonly string[]
   readonly selectedSuggestionIndex: number
   readonly selectedTabIndex: number
-  readonly shortcuts: readonly unknown[]
+  readonly shortcuts: readonly SearchShortcut[]
   readonly snapshot: string
   readonly suggestions: readonly BrowserSuggestion[]
   readonly suggestionsEnabled: boolean
