@@ -48,8 +48,9 @@ export const reload = (id: number): Promise<void> => {
   return EmbedsWorker.invoke('ElectronWebContentsView.reload', id)
 }
 
-export const forward = (id: number): Promise<void> => {
-  return EmbedsWorker.invoke('ElectronWebContentsView.forward', id)
+// Resolves whether the page can still go forward.
+export const forward = (id: number): Promise<unknown> => {
+  return EmbedsWorker.invoke<unknown>('ElectronWebContentsView.forward', id)
 }
 
 export const backward = (id: number): Promise<void> => {
@@ -90,6 +91,10 @@ export const getStats = (id: number, includeMemory: boolean = false): Promise<Br
 
 export const getDomTree = (id: number): Promise<unknown> => {
   return EmbedsWorker.invoke<unknown>('ElectronWebContentsView.getDomTree', id)
+}
+
+export const insertCss = (id: number, css: string): Promise<unknown> => {
+  return EmbedsWorker.invoke<unknown>('ElectronWebContentsView.insertCss', id, css)
 }
 
 export const insertJavaScript = <Result = unknown>(id: number, code: string, userGesture: boolean = false): Promise<Result> => {
