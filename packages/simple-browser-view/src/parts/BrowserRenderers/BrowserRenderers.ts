@@ -161,7 +161,14 @@ export const renderFindFocus: BrowserRenderer = {
   },
 }
 
-export const renderers: readonly BrowserRenderer[] = [renderDom, renderAddressValue, renderFocusAddress, renderPageSnapshotCss, renderDragData, renderFindFocus]
+export const renderers: readonly BrowserRenderer[] = [
+  renderDom,
+  renderAddressValue,
+  renderFocusAddress,
+  renderPageSnapshotCss,
+  renderDragData,
+  renderFindFocus,
+]
 
 export interface BrowserTitleRenderer {
   readonly apply: (oldState: BrowserViewState, newState: BrowserViewState) => string
