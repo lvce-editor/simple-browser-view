@@ -10,6 +10,11 @@ export const disposeWebContentsView = async (id: number): Promise<void> => {
   await ParentRpc.invoke(SimpleBrowserHostCommand.DisposeWebContentsView, id)
 }
 
+// A view created by a page (window.open) is counted once it belongs to a tab.
+export const adoptWebContentsView = async (): Promise<void> => {
+  await ParentRpc.invoke(SimpleBrowserHostCommand.AdoptWebContentsView)
+}
+
 export const releaseWebContentsView = async (): Promise<void> => {
   await ParentRpc.invoke(SimpleBrowserHostCommand.ReleaseWebContentsView)
 }

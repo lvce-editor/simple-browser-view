@@ -1,6 +1,14 @@
 import type { BrowserViewState } from '../BrowserViewState/BrowserViewState.ts'
 
-export const createDefaultBrowserViewState = (uid: number, uri: string, x: number, y: number, width: number, height: number): BrowserViewState => ({
+export const createDefaultBrowserViewState = (
+  uid: number,
+  uri: string,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  platform: number = 0,
+): BrowserViewState => ({
   addressValueVersion: 0,
   audioIndicatorEnabled: true,
   browserViewId: 0,
@@ -10,14 +18,17 @@ export const createDefaultBrowserViewState = (uid: number, uri: string, x: numbe
   closedTabs: [],
   downloadStates: {},
   draggedTab: undefined,
+  fallThroughKeyBindings: [],
   findActiveMatch: 0,
   findFocusVersion: 0,
   findMatchCase: false,
   findMatches: 0,
+  findRequestId: 0,
   findValue: '',
   findVisible: false,
   focusAddressVersion: 0,
   fullWidth: false,
+  fullWidthAddressSelection: undefined,
   hasSuggestionsOverlay: false,
   headerHeight: 65,
   height,
@@ -34,6 +45,8 @@ export const createDefaultBrowserViewState = (uid: number, uri: string, x: numbe
   loginChallenges: [],
   muted: false,
   overlayIds: [],
+  pendingSavedState: undefined,
+  platform,
   searchHistory: [],
   selectedSuggestionIndex: -1,
   selectedTabIndex: 0,

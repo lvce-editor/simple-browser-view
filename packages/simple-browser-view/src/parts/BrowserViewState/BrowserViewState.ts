@@ -1,5 +1,8 @@
 import type { BrowserSuggestion } from '../BrowserSuggestion/BrowserSuggestion.ts'
 import type { BrowserTab } from '../BrowserTab/BrowserTab.ts'
+import type { VisitedSite } from '../BrowserVisitedSites/BrowserVisitedSites.ts'
+import type { ClosedTab } from '../ClosedTab/ClosedTab.ts'
+import type { AddressSelection } from '../GetAddressSelection/GetAddressSelection.ts'
 import type { HistoryEntry } from '../HistoryEntry/HistoryEntry.ts'
 import type { SearchShortcut } from '../IframeSrc/IframeSrc.ts'
 import type { LoginChallenge } from '../LoginChallenge/LoginChallenge.ts'
@@ -17,17 +20,21 @@ export interface BrowserViewState {
   readonly canGoBack: boolean
   readonly canGoForward: boolean
   readonly chromeTheme: ChromeTheme
-  readonly closedTabs: readonly BrowserTab[]
+  readonly closedTabs: readonly ClosedTab[]
   readonly downloadStates: Readonly<Record<string, DownloadStatus>>
   readonly draggedTab: BrowserTab | undefined
+  // Key bindings the native page forwards to the workbench; loaded with the viewlet content.
+  readonly fallThroughKeyBindings: readonly (number | string)[]
   readonly findActiveMatch: number
   readonly findFocusVersion: number
   readonly findMatchCase: boolean
   readonly findMatches: number
+  readonly findRequestId: number
   readonly findValue: string
   readonly findVisible: boolean
   readonly focusAddressVersion: number
   readonly fullWidth: boolean
+  readonly fullWidthAddressSelection: AddressSelection | undefined
   readonly hasSuggestionsOverlay: boolean
   readonly headerHeight: number
   readonly height: number
@@ -44,6 +51,8 @@ export interface BrowserViewState {
   readonly loginChallenges: readonly LoginChallenge[]
   readonly muted: boolean
   readonly overlayIds: readonly string[]
+  readonly pendingSavedState: unknown
+  readonly platform: number
   readonly searchHistory: readonly string[]
   readonly selectedSuggestionIndex: number
   readonly selectedTabIndex: number
@@ -62,7 +71,7 @@ export interface BrowserViewState {
   readonly uid: number
   readonly unloadTabs: boolean
   readonly uri: string
-  readonly visitedSites: readonly unknown[]
+  readonly visitedSites: readonly VisitedSite[]
   readonly width: number
   readonly x: number
   readonly y: number
