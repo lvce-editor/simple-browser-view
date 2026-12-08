@@ -9,6 +9,7 @@ export const createDefaultBrowserViewState = (uid: number, uri: string, x: numbe
   chromeTheme: 'light',
   closedTabs: [],
   downloadStates: {},
+  draggedTab: undefined,
   findActiveMatch: 0,
   findFocusVersion: 0,
   findMatchCase: false,

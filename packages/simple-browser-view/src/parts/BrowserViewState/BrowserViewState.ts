@@ -18,6 +18,7 @@ export interface BrowserViewState {
   readonly chromeTheme: ChromeTheme
   readonly closedTabs: readonly BrowserTab[]
   readonly downloadStates: Readonly<Record<string, DownloadStatus>>
+  readonly draggedTab: BrowserTab | undefined
   readonly findActiveMatch: number
   readonly findFocusVersion: number
   readonly findMatchCase: boolean

@@ -48,7 +48,10 @@ const getSuggestionVirtualDom = (suggestion: BrowserSuggestion, selected: boolea
   ]
 }
 
-export const getBrowserSuggestionsVirtualDom = (suggestions: readonly BrowserSuggestion[], selectedSuggestionIndex: number): readonly VirtualDomNode[] => {
+export const getBrowserSuggestionsVirtualDom = (
+  suggestions: readonly BrowserSuggestion[],
+  selectedSuggestionIndex: number,
+): readonly VirtualDomNode[] => {
   if (suggestions.length === 0) {
     return []
   }
