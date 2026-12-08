@@ -43,7 +43,7 @@ const normalizeSite = (site: unknown): VisitedSite | undefined => {
   return { favicon, origin }
 }
 
-export const normalize = (value: unknown): readonly VisitedSite[] => {
+const normalize = (value: unknown): readonly VisitedSite[] => {
   if (!Array.isArray(value)) {
     return []
   }

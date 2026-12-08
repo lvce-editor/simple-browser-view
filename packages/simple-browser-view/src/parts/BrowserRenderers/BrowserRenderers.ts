@@ -12,7 +12,7 @@ export interface BrowserRenderer {
   readonly isEqual: (oldState: BrowserViewState, newState: BrowserViewState) => boolean
 }
 
-export const SimpleBrowserTabMimeType = 'application/x-lvce-simple-browser-tab'
+const SimpleBrowserTabMimeType = 'application/x-lvce-simple-browser-tab'
 
 const areTabsEqual = (oldTabs: readonly BrowserTab[], newTabs: readonly BrowserTab[]): boolean => {
   if (oldTabs === newTabs) {
@@ -129,7 +129,7 @@ export const renderPageSnapshotCss: BrowserRenderer = {
   },
 }
 
-export const renderDragData: BrowserRenderer = {
+const renderDragData: BrowserRenderer = {
   apply(oldState, newState) {
     const { draggedTab, uid } = newState
     return [
@@ -148,7 +148,7 @@ export const renderDragData: BrowserRenderer = {
   },
 }
 
-export const renderFindFocus: BrowserRenderer = {
+const renderFindFocus: BrowserRenderer = {
   apply(oldState, newState) {
     const { findValue, uid } = newState
     return [

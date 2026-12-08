@@ -4,7 +4,7 @@ import * as ExtensionViewUrl from '../ExtensionViewUrl/ExtensionViewUrl.ts'
 import * as HtmlPreviewUrl from '../HtmlPreviewUrl/HtmlPreviewUrl.ts'
 import * as SimpleBrowserUrl from '../SimpleBrowserUrl/SimpleBrowserUrl.ts'
 
-export const navigationHeaderHeight = 30
+const navigationHeaderHeight = 30
 export const tabsHeaderHeight = 35
 
 // Platform ids from @lvce-editor/constants PlatformType.

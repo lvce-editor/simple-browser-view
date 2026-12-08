@@ -180,7 +180,7 @@ const loadNativeContent = async (
   }
 }
 
-export const loadContentFully = async (initialState: BrowserViewState, savedState: unknown): Promise<BrowserViewState> => {
+const loadContentFully = async (initialState: BrowserViewState, savedState: unknown): Promise<BrowserViewState> => {
   const state = await loadSharedState(initialState)
   const { platform, uri } = state
   const savedTabs = BrowserSavedState.getTabs(savedState)

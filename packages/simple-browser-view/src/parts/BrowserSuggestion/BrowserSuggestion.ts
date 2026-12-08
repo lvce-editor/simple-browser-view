@@ -1,4 +1,4 @@
-export type BrowserSuggestionType = 'history' | 'search' | 'url'
+type BrowserSuggestionType = 'history' | 'search' | 'url'
 
 export interface BrowserSuggestionItem {
   readonly favicon?: string

@@ -33,6 +33,9 @@ const withPageSnapshot = (
 }
 
 // Builds a full state from the arguments of the renderer-worker getSimpleBrowserVirtualDom tests.
+// Fixtures only spell out the fields a test is about; muted defaults to false like createTab.
+const withTabDefaults = (tab: Partial<BrowserTab>): BrowserTab => ({ muted: false, ...tab }) as BrowserTab
+
 const getSimpleBrowserVirtualDom = (options: RenderOptions): readonly VirtualDomNode[] => {
   const {
     downloadStates = {},
@@ -52,7 +55,7 @@ const getSimpleBrowserVirtualDom = (options: RenderOptions): readonly VirtualDom
     loginChallenges: loginChallenge ? [loginChallenge] : [],
     overlayIds: undimmedSnapshot ? [OverlayId.SettingsMenu] : [],
     suggestions: suggestions as readonly BrowserSuggestion[],
-    tabs: withPageSnapshot(tabs as readonly BrowserTab[], merged.selectedTabIndex, merged.inputValue, pageSnapshotDom),
+    tabs: withPageSnapshot(tabs.map(withTabDefaults), merged.selectedTabIndex, merged.inputValue, pageSnapshotDom),
   }
   return getBrowserViewVirtualDom(state)
 }
@@ -677,6 +680,8 @@ test('renders the rich tab hover with the full title and memory usage', () => {
     index: 0,
     left: 24,
     statusLabel: 'Memory usage: 42 MB',
+    tabLeft: 24,
+    tabWidth: 160,
     title: 'A complete page title',
   }
   const dom = getSimpleBrowserVirtualDom({

@@ -2,7 +2,7 @@ import type { BrowserTab } from '../BrowserTab/BrowserTab.ts'
 import type { BrowserViewState } from '../BrowserViewState/BrowserViewState.ts'
 import * as BrowserHost from '../BrowserHost/BrowserHost.ts'
 
-export const getBounds = (state: Pick<BrowserViewState, 'headerHeight' | 'height' | 'width' | 'x' | 'y'>): BrowserHost.PreviewBounds => {
+const getBounds = (state: Pick<BrowserViewState, 'headerHeight' | 'height' | 'width' | 'x' | 'y'>): BrowserHost.PreviewBounds => {
   const { headerHeight, height, width, x, y } = state
   return { height: Math.max(0, height - headerHeight), width, x, y: y + headerHeight }
 }

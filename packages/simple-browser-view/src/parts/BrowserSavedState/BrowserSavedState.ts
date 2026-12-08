@@ -4,7 +4,7 @@ import * as BrowserPreferences from '../BrowserPreferences/BrowserPreferences.ts
 import * as BrowserTabs from '../BrowserTabs/BrowserTabs.ts'
 import * as SimpleBrowserFavicon from '../SimpleBrowserFavicon/SimpleBrowserFavicon.ts'
 
-export interface SavedTab {
+interface SavedTab {
   readonly favicon: string
   readonly iframeSrc: string
   readonly inputValue: string

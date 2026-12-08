@@ -1,24 +1,34 @@
 import { expect, test } from '@jest/globals'
-import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
+import { commandMap as typedCommandMap } from '../src/parts/CommandMap/CommandMap.ts'
 
-test('registers the developer tools click handler', () => {
-  expect(commandMap['SimpleBrowser.handleClickOpenDevtools']).toBeDefined()
+const commandMap: Readonly<Record<string, unknown>> = typedCommandMap
+
+test('registers the worker viewlet lifecycle', () => {
+  for (const name of [
+    'create',
+    'loadContent',
+    'finishLoadContent',
+    'diff2',
+    'render2',
+    'afterRender',
+    'saveState',
+    'dispose',
+    'resize',
+    'resizeEffect',
+  ]) {
+    expect(commandMap[`SimpleBrowser.${name}`]).toBeDefined()
+  }
 })
 
-test('registers the navigation handlers', () => {
-  expect(commandMap['SimpleBrowser.handleDidNavigate']).toBeDefined()
-  expect(commandMap['SimpleBrowser.handleWillNavigate']).toBeDefined()
+test('registers every command used by a dom event listener', async () => {
+  const { renderBrowserEventListeners } = await import('../src/parts/RenderBrowserEventListeners/RenderBrowserEventListeners.ts')
+  for (const listener of renderBrowserEventListeners()) {
+    const [command] = listener.params
+    expect(commandMap[`SimpleBrowser.${command}`]).toBeDefined()
+  }
 })
 
-test('registers tab lifecycle handlers', () => {
-  expect(commandMap['SimpleBrowser.handleClickCloseTab']).toBeDefined()
-  expect(commandMap['SimpleBrowser.handleClickNewTab']).toBeDefined()
-  expect(commandMap['SimpleBrowser.handleClickTab']).toBeDefined()
-  expect(commandMap['SimpleBrowser.handleDragEnd']).toBeDefined()
-  expect(commandMap['SimpleBrowser.handleDragLeave']).toBeDefined()
-  expect(commandMap['SimpleBrowser.handleDragStart']).toBeDefined()
-  expect(commandMap['SimpleBrowser.handleDrop']).toBeDefined()
-  expect(commandMap['SimpleBrowser.handleTabDragOver']).toBeDefined()
-  expect(commandMap['SimpleBrowser.handleTabsDragOver']).toBeDefined()
-  expect(commandMap['SimpleBrowser.handleTabMouseUp']).toBeDefined()
+test('keeps the address helpers used by renderer worker builds that still render the browser', () => {
+  expect(typedCommandMap['SimpleBrowser.getAddressSelection']).toBeDefined()
+  expect(typedCommandMap['SimpleBrowser.renderAddressEventListeners']).toBeDefined()
 })

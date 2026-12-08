@@ -22,7 +22,7 @@ const directNavigationRegexes: readonly RegExp[] = [
   /^(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:\/|$)/i,
 ]
 
-export const shouldRequestSuggestions = (value: string): boolean => {
+const shouldRequestSuggestions = (value: string): boolean => {
   const query = value.trim()
   if (query.length < 2) {
     return false

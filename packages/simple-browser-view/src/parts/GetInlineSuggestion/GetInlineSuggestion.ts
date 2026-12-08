@@ -1,6 +1,6 @@
 import type { BrowserSuggestion } from '../BrowserSuggestion/BrowserSuggestion.ts'
 
-export const getSuggestionValue = (suggestion: BrowserSuggestion | undefined): string | undefined => {
+const getSuggestionValue = (suggestion: BrowserSuggestion | undefined): string | undefined => {
   return typeof suggestion === 'string' ? suggestion : suggestion?.value
 }
 

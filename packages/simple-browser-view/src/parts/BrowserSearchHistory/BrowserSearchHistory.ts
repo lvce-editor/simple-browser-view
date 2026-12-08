@@ -16,7 +16,7 @@ const normalizeSearch = (value: unknown): string | undefined => {
   return search
 }
 
-export const normalize = (value: unknown): readonly string[] => {
+const normalize = (value: unknown): readonly string[] => {
   if (!Array.isArray(value)) {
     return []
   }

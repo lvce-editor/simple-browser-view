@@ -7,14 +7,9 @@ import * as BrowserSuggestions from '../BrowserSuggestions/BrowserSuggestions.ts
 import * as BrowserTabCommands from '../BrowserTabCommands/BrowserTabCommands.ts'
 import * as BrowserTabs from '../BrowserTabs/BrowserTabs.ts'
 import * as ElectronWebContentsViewFunctions from '../ElectronWebContentsViewFunctions/ElectronWebContentsViewFunctions.ts'
+import * as FocusKey from '../FocusKey/FocusKey.ts'
 import * as InputName from '../InputName/InputName.ts'
 import * as SimpleBrowserUrl from '../SimpleBrowserUrl/SimpleBrowserUrl.ts'
-
-// Values match the renderer worker WhenExpression focus keys.
-const FocusSimpleBrowserInput = 23
-const FocusSimpleBrowser = 37
-const FocusSimpleBrowserFind = 53
-const FocusSimpleBrowserFindInput = 54
 
 export const closeFind = async (state: BrowserViewState, restoreFocus: boolean = true): Promise<BrowserViewState> => {
   return BrowserFind.closeFind(state, restoreFocus)
@@ -36,15 +31,15 @@ export const escapeAddress = async (state: BrowserViewState): Promise<BrowserVie
 
 const getFocusKey = (name: unknown): number => {
   if (name === InputName.SimpleBrowserFind) {
-    return FocusSimpleBrowserFindInput
+    return FocusKey.FocusSimpleBrowserFindInput
   }
   if (typeof name === 'string' && name.startsWith(InputName.SimpleBrowserFind)) {
-    return FocusSimpleBrowserFind
+    return FocusKey.FocusSimpleBrowserFind
   }
   if (name === InputName.SimpleBrowserAddress || name === InputName.SimpleBrowserNewTabSearch) {
-    return FocusSimpleBrowserInput
+    return FocusKey.FocusSimpleBrowserInput
   }
-  return FocusSimpleBrowser
+  return FocusKey.FocusSimpleBrowser
 }
 
 export const handleFocusIn = async (state: BrowserViewState, name: unknown): Promise<BrowserViewState> => {
@@ -60,7 +55,7 @@ export const focusAddress = async (state: BrowserViewState): Promise<BrowserView
     await BrowserHost.focusWindow()
   }
   await BrowserHost.invokeRendererProcess('Window.focusBrowserAddress', uid)
-  await BrowserHost.setFocus(FocusSimpleBrowserInput, uid)
+  await BrowserHost.setFocus(FocusKey.FocusSimpleBrowserInput, uid)
   return state
 }
 

@@ -1,11 +1,5 @@
 import * as Url from '../Url/Url.ts'
 
-export interface TransferredFavicon {
-  readonly bytes: Uint8Array<ArrayBuffer>
-  readonly mimeType: string
-  readonly url: string
-}
-
 const blobProtocol = 'blob:'
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> => Boolean(value) && typeof value === 'object'

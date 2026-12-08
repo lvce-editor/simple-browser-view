@@ -18,7 +18,7 @@ interface FilteredEntriesCacheItem {
   readonly query: string
 }
 
-export const rowHeight = 56
+const rowHeight = 56
 const overscan = 8
 const defaultViewportHeight = 1600
 const filteredEntriesCache = new WeakMap<readonly HistoryEntry[], FilteredEntriesCacheItem>()

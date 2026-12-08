@@ -144,7 +144,7 @@ const getOptionalAudioVirtualDom = (showAudioIndicator: boolean, isMuted: boolea
 const getTabVirtualDom = (tab: BrowserTab, index: number, options: BrowserTabsOptions): readonly VirtualDomNode[] => {
   const { audioIndicatorEnabled, selectedTabIndex, tabDropIndex, tabHover, tabs } = options
   const isSelected = index === selectedTabIndex
-  const isMuted = tab.muted === true
+  const { muted: isMuted } = tab
   const showAudioIndicator = audioIndicatorEnabled && (tab.isAudioPlaying || isMuted)
   const title = getTabTitle(tab)
   return [

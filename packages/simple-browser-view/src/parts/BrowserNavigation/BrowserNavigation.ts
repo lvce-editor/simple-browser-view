@@ -13,15 +13,13 @@ import * as BrowserVisibility from '../BrowserVisibility/BrowserVisibility.ts'
 import * as BrowserVisitedSites from '../BrowserVisitedSites/BrowserVisitedSites.ts'
 import * as ElectronWebContentsViewFunctions from '../ElectronWebContentsViewFunctions/ElectronWebContentsViewFunctions.ts'
 import * as ExtensionViewUrl from '../ExtensionViewUrl/ExtensionViewUrl.ts'
+import * as FocusKey from '../FocusKey/FocusKey.ts'
 import * as HtmlPreviewUrl from '../HtmlPreviewUrl/HtmlPreviewUrl.ts'
 import * as IframeSrc from '../IframeSrc/IframeSrc.ts'
 import * as SimpleBrowserFavicon from '../SimpleBrowserFavicon/SimpleBrowserFavicon.ts'
 import * as SimpleBrowserNewTabPage from '../SimpleBrowserNewTabPage/SimpleBrowserNewTabPage.ts'
 import * as SimpleBrowserUrl from '../SimpleBrowserUrl/SimpleBrowserUrl.ts'
 
-// Matches FocusSimpleBrowser and FocusSimpleBrowserInput in the renderer worker WhenExpression.
-const focusSimpleBrowser = 37
-const focusSimpleBrowserInput = 23
 const cookieImportViewPrefix = 'cookie-import-view:///'
 
 const openCookieImportView = (value: string): boolean => {
@@ -107,7 +105,7 @@ const navigateUnloadedTab = async (state: BrowserViewState, iframeSrc: string, v
   })
 }
 
-export const navigate = async (state: BrowserViewState, value: string): Promise<BrowserViewState> => {
+const navigate = async (state: BrowserViewState, value: string): Promise<BrowserViewState> => {
   const { addressValueVersion, browserViewId, platform, selectedTabIndex, shortcuts, tabs, uid } = state
   BrowserSuggestionRequests.cancel(uid)
   if (openCookieImportView(value)) {
@@ -189,7 +187,7 @@ export const handleWillNavigate = async (state: BrowserViewState, browserViewId:
 
 const shouldPreserveAddress = async (state: BrowserViewState, actualBrowserViewId: number, isFocused: boolean | undefined): Promise<boolean> => {
   const { browserViewId, isLoading, uid } = state
-  if (actualBrowserViewId !== browserViewId || isLoading || isFocused || (await BrowserHost.getFocusKey()) !== focusSimpleBrowserInput) {
+  if (actualBrowserViewId !== browserViewId || isLoading || isFocused || (await BrowserHost.getFocusKey()) !== FocusKey.FocusSimpleBrowserInput) {
     return false
   }
   return BrowserHost.isFocusedInstance(uid)
@@ -208,7 +206,7 @@ export const handleDidNavigate = async (state: BrowserViewState, browserViewId: 
   const tab = tabs.find((candidate) => candidate.browserViewId === actualBrowserViewId)
   if (isSelected && tab?.pageSnapshot && BrowserVisibility.isVisible(uid)) {
     await ElectronWebContentsViewFunctions.show(actualBrowserViewId)
-    if ((await BrowserHost.getFocusKey()) === focusSimpleBrowser) {
+    if ((await BrowserHost.getFocusKey()) === FocusKey.FocusSimpleBrowser) {
       await ElectronWebContentsViewFunctions.focus(actualBrowserViewId)
     }
   }

@@ -15,7 +15,7 @@ export interface ContextMenuParams {
   readonly srcURL?: string
 }
 
-export const separator: MenuEntry = {
+const separator: MenuEntry = {
   command: '',
   flags: MenuItemFlags.Separator,
   id: 'separator',
@@ -161,7 +161,7 @@ const getTabCommand = (uid: number, command: string, label: string, index: numbe
 
 const getFlags = (disabled: boolean): number => (disabled ? MenuItemFlags.Disabled : MenuItemFlags.None)
 
-export const getTabMenuEntries = (uid: number, index: unknown): readonly MenuEntry[] => {
+const getTabMenuEntries = (uid: number, index: unknown): readonly MenuEntry[] => {
   const stateTuple = BrowserViewStates.get(uid) as ReturnType<typeof BrowserViewStates.get> | undefined
   if (!stateTuple) {
     return []
@@ -197,7 +197,7 @@ const passwordActions: readonly (readonly [string, string])[] = [
   ['manage', UiStrings.ManagePasswords],
 ]
 
-export const getToolbarMenuEntries = (uid: number, browserViewId: number): readonly MenuEntry[] => [
+const getToolbarMenuEntries = (uid: number, browserViewId: number): readonly MenuEntry[] => [
   toolbarEntry('new-tab', UiStrings.NewTab, 'SimpleBrowser.createNewTab'),
   toolbarEntry('reload', UiStrings.Reload, 'SimpleBrowser.reload'),
   toolbarEntry('open-external', UiStrings.OpenInDefaultBrowser, 'SimpleBrowser.openExternal'),
@@ -221,7 +221,7 @@ export const getToolbarMenuEntries = (uid: number, browserViewId: number): reado
   toolbarEntry('close-tab', UiStrings.CloseTab, 'SimpleBrowser.closeCurrentTab'),
 ]
 
-export const getDownloadsMenuEntries = (): readonly MenuEntry[] => [
+const getDownloadsMenuEntries = (): readonly MenuEntry[] => [
   {
     command: 'SimpleBrowser.openDownloads',
     flags: MenuItemFlags.None,

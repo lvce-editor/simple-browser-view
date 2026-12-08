@@ -13,6 +13,7 @@ import * as BrowserTabs from '../BrowserTabs/BrowserTabs.ts'
 import * as ElectronWebContentsView from '../ElectronWebContentsView/ElectronWebContentsView.ts'
 import * as ElectronWebContentsViewFunctions from '../ElectronWebContentsViewFunctions/ElectronWebContentsViewFunctions.ts'
 import * as ExtensionViewUrl from '../ExtensionViewUrl/ExtensionViewUrl.ts'
+import * as FocusKey from '../FocusKey/FocusKey.ts'
 import * as HtmlPreviewUrl from '../HtmlPreviewUrl/HtmlPreviewUrl.ts'
 import * as Preferences from '../Preferences/Preferences.ts'
 import * as SimpleBrowserFavicon from '../SimpleBrowserFavicon/SimpleBrowserFavicon.ts'
@@ -26,9 +27,6 @@ interface TabDeactivation {
   readonly pageSnapshot?: PageSnapshot | undefined
   readonly shouldUnload: boolean
 }
-
-// Matches FocusSimpleBrowser in the renderer worker WhenExpression.
-const focusSimpleBrowser = 37
 
 const closeSuggestionsIfOpen = async (state: BrowserViewState): Promise<BrowserViewState> => {
   const { hasSuggestionsOverlay } = state
@@ -79,8 +77,6 @@ export const updateNewTabPages = async (state: BrowserViewState): Promise<Browse
   )
   return state
 }
-
-export const handleColorThemeChanged = updateNewTabPages
 
 const navigateInBackground = (browserViewId: number, iframeSrc: string): void => {
   void ElectronWebContentsViewFunctions.setIframeSrc(browserViewId, iframeSrc)
@@ -328,7 +324,7 @@ export const handleWindowOpen = async (
   const tabs = [...currentTabs, tab]
   if (disposition === 'background-tab') {
     await ElectronWebContentsViewFunctions.hide(childId)
-    if (currentBrowserViewId === Number(browserViewId) && (await BrowserHost.getFocusKey()) === focusSimpleBrowser) {
+    if (currentBrowserViewId === Number(browserViewId) && (await BrowserHost.getFocusKey()) === FocusKey.FocusSimpleBrowser) {
       await ElectronWebContentsViewFunctions.focus(currentBrowserViewId)
     }
     return { ...currentState, tabs }
