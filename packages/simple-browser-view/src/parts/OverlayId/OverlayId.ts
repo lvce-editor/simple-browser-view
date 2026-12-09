@@ -1,0 +1,5 @@
+export const Login = 'login'
+export const SearchSuggestions = 'search-suggestions'
+export const SettingsMenu = 'settings-menu'
+export const TabHover = 'tab-hover'
+export const TitleBarMenu = 'title-bar-menu'

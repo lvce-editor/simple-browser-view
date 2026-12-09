@@ -1,5 +1,5 @@
-import * as CommandIds from '../CommandIds/CommandIds.ts'
+import * as BrowserCommandMap from '../BrowserCommandMap/BrowserCommandMap.ts'
 
 export const getCommandIds = (): readonly string[] => {
-  return CommandIds.commandIds
+  return BrowserCommandMap.commandIds
 }

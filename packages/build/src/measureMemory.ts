@@ -4,7 +4,8 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { root } from './root.js'
 
-const threshold = 475_000
+// The worker owns the whole Simple Browser viewlet (moved from the renderer worker), not only its rendering.
+const threshold = 800_000
 
 const instantiations = 7000
 

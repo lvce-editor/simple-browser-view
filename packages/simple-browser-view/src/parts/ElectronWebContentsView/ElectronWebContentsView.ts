@@ -1,19 +1,20 @@
-import * as EmbedsWorker from '../EmbedsWorker/EmbedsWorker.ts'
+import * as ParentRpc from '../ParentRpc/ParentRpc.ts'
+import * as SimpleBrowserHostCommand from '../SimpleBrowserHostCommand/SimpleBrowserHostCommand.ts'
 
-const state = {
-  refs: 0,
-}
-
-export const createWebContentsView = async (restoreId: number, fallThroughKeyBindings: readonly (number | string)[]): Promise<number> => {
-  state.refs++
-  return EmbedsWorker.invoke<number>('ElectronWebContentsView.createWebContentsView', restoreId, fallThroughKeyBindings)
+// The renderer worker reference-counts native views across all browser instances and disposes the embeds worker.
+export const createWebContentsView = async (restoreId: number, fallThroughKeyBindings: readonly (number | string)[] = []): Promise<number> => {
+  return ParentRpc.invoke(SimpleBrowserHostCommand.CreateWebContentsView, restoreId, fallThroughKeyBindings) as Promise<number>
 }
 
 export const disposeWebContentsView = async (id: number): Promise<void> => {
-  await EmbedsWorker.invoke('ElectronWebContentsView.disposeWebContentsView', id)
-  state.refs--
-  if (state.refs === 0) {
-    // @ts-expect-error -- The local EmbedsWorker stub omits the native disposal hook.
-    await EmbedsWorker.dispose()
-  }
+  await ParentRpc.invoke(SimpleBrowserHostCommand.DisposeWebContentsView, id)
+}
+
+// A view created by a page (window.open) is counted once it belongs to a tab.
+export const adoptWebContentsView = async (): Promise<void> => {
+  await ParentRpc.invoke(SimpleBrowserHostCommand.AdoptWebContentsView)
+}
+
+export const releaseWebContentsView = async (): Promise<void> => {
+  await ParentRpc.invoke(SimpleBrowserHostCommand.ReleaseWebContentsView)
 }

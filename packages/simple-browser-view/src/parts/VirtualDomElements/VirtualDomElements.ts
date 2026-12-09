@@ -1,4 +1,16 @@
+export const A = 53
 export const Button = 1
 export const Div = 4
+export const Form = 78
+export const H1 = 5
+export const Img = 17
 export const Input = 6
+export const Label = 66
+export const Li = 48
+export const Main = 69
+export const P = 50
+export const Reference = 100
 export const Span = 8
+export const Text = 12
+export const Time = 58
+export const Ul = 60
