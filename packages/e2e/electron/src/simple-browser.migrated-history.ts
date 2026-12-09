@@ -25,15 +25,17 @@ export const test = async ({ electronApp, expect, page }: ElectronTestContext): 
   const locator2 = historyView.locator('input')
   await expect(locator2).toHaveAttribute('placeholder', 'Search history')
   const entries = historyView.locator('.SimpleBrowserHistoryEntry')
-  await expect(entries).toHaveCount(2)
-  const firstUrl = entries.nth(0).locator('.SimpleBrowserHistoryUrl')
+  // Opening the browser also records a visit to its start page, so only the migrated entries are counted.
+  const migratedEntries = entries.filter({ hasText: '.example' })
+  await expect(migratedEntries).toHaveCount(2)
+  const firstUrl = migratedEntries.nth(0).locator('.SimpleBrowserHistoryUrl')
   await expect(firstUrl).toHaveText('https://newer.example/docs')
-  const secondUrl = entries.nth(1).locator('.SimpleBrowserHistoryUrl')
+  const secondUrl = migratedEntries.nth(1).locator('.SimpleBrowserHistoryUrl')
   await expect(secondUrl).toHaveText('https://older.example')
 
-  await Fixture.pressControl(entries.nth(0).locator('.SimpleBrowserHistoryRemove'))
-  await expect(entries).toHaveCount(1)
-  const locator3 = entries.locator('.SimpleBrowserHistoryUrl')
+  await Fixture.pressControl(migratedEntries.nth(0).locator('.SimpleBrowserHistoryRemove'))
+  await expect(migratedEntries).toHaveCount(1)
+  const locator3 = migratedEntries.locator('.SimpleBrowserHistoryUrl')
   await expect(locator3).toHaveText('https://older.example')
 
   await Fixture.pressControl(historyView.locator('.SimpleBrowserHistoryControls button'))
