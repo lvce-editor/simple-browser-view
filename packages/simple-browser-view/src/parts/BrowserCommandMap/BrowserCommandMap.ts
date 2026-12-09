@@ -3,6 +3,7 @@ import * as BrowserComponentState from '../BrowserComponentState/BrowserComponen
 import * as BrowserFind from '../BrowserFind/BrowserFind.ts'
 import * as BrowserFocus from '../BrowserFocus/BrowserFocus.ts'
 import * as BrowserHistoryCommands from '../BrowserHistoryCommands/BrowserHistoryCommands.ts'
+import * as BrowserHostState from '../BrowserHostState/BrowserHostState.ts'
 import * as BrowserLifecycle from '../BrowserLifecycle/BrowserLifecycle.ts'
 import * as BrowserLoadContent from '../BrowserLoadContent/BrowserLoadContent.ts'
 import * as BrowserLogin from '../BrowserLogin/BrowserLogin.ts'
@@ -155,6 +156,7 @@ const getters: Readonly<Record<string, Getter>> = {
   getComponentDom: BrowserRenderers.getComponentDom,
   getComponentState: BrowserComponentState.getComponentState,
   getDomTree: BrowserPageCommands.getDomTree,
+  getHostState: BrowserHostState.getHostState,
   hide: BrowserVisibility.hide,
   insertCss: BrowserPageCommands.insertCss,
   insertJavaScript: BrowserPageCommands.insertJavaScript,
