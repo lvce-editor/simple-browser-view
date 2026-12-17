@@ -26,7 +26,7 @@ export const test = async ({ expect, page }: ElectronTestContext): Promise<void>
     await SimpleBrowser.clickButton(page, 'Reload')
     const locator2 = webContentsPage.locator('h1')
     await expect(locator2).toHaveText('Request 2')
-    expect(webContentsPage.url()).toBe(reloadUrl)
+    await expect(webContentsPage.url()).toBe(reloadUrl)
   } finally {
     await server.close()
   }

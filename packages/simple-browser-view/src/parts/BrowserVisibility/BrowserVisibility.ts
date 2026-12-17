@@ -1,6 +1,7 @@
 import type { BrowserViewState } from '../BrowserViewState/BrowserViewState.ts'
 import * as BrowserTabs from '../BrowserTabs/BrowserTabs.ts'
 import * as ElectronWebContentsViewFunctions from '../ElectronWebContentsViewFunctions/ElectronWebContentsViewFunctions.ts'
+import { getItemAtIndex } from '../GetItemAtIndex/GetItemAtIndex.ts'
 
 const visibleBrowserUids = new Set<number>()
 
@@ -13,7 +14,7 @@ export const forget = (uid: number): void => {
 export const show = async (state: BrowserViewState): Promise<void> => {
   const { browserViewId, selectedTabIndex, tabs, uid } = state
   visibleBrowserUids.add(uid)
-  const selectedTab = tabs[selectedTabIndex]
+  const selectedTab = getItemAtIndex(tabs, selectedTabIndex)
   if (browserViewId && !selectedTab?.pageSnapshot && !BrowserTabs.isHistoryTab(selectedTab)) {
     await ElectronWebContentsViewFunctions.show(browserViewId)
   }
@@ -27,7 +28,7 @@ export const hide = async (state: BrowserViewState): Promise<void> => {
 
 export const hideForTabDrag = async (state: BrowserViewState): Promise<BrowserViewState> => {
   const { selectedTabIndex, tabs } = state
-  const selectedTab = tabs[selectedTabIndex]
+  const selectedTab = getItemAtIndex(tabs, selectedTabIndex)
   if (selectedTab?.browserViewId) {
     await ElectronWebContentsViewFunctions.hide(selectedTab.browserViewId)
   }

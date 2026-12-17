@@ -17,7 +17,11 @@ test('saves the url, selected tab and tabs', () => {
 
 test('restores tabs without native views and drops blob favicons', () => {
   const tabs = BrowserSavedState.getTabs({
-    tabs: [{ favicon: 'blob:x', iframeSrc: 'https://a.example' }, null, { favicon: 'https://b.example/icon.png', iframeSrc: 'https://b.example', title: 'B' }],
+    tabs: [
+      { favicon: 'blob:x', iframeSrc: 'https://a.example' },
+      null,
+      { favicon: 'https://b.example/icon.png', iframeSrc: 'https://b.example', title: 'B' },
+    ],
   })
   expect(tabs).toHaveLength(2)
   expect(tabs[0]).toMatchObject({ browserViewId: 0, faviconUrl: '', inputValue: 'https://a.example', title: 'New Tab' })

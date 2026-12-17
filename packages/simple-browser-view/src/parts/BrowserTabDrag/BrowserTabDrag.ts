@@ -1,5 +1,6 @@
 import type { BrowserViewState } from '../BrowserViewState/BrowserViewState.ts'
 import * as BrowserTabs from '../BrowserTabs/BrowserTabs.ts'
+import { getItemAtIndex } from '../GetItemAtIndex/GetItemAtIndex.ts'
 
 const getDraggedIndex = (state: BrowserViewState): number => {
   const { draggedTab, tabs } = state
@@ -20,7 +21,7 @@ export const resetTabDrag = (state: BrowserViewState): BrowserViewState => {
 
 export const stageTabDrag = (state: BrowserViewState, index: unknown, button: number): BrowserViewState => {
   const newState = resetTabDrag(state)
-  const tab = newState.tabs[Number(index)]
+  const tab = getItemAtIndex(newState.tabs, Number(index))
   if (button !== 0 || !tab) {
     return newState
   }

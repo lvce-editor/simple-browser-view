@@ -9,7 +9,11 @@ import * as MenuItemFlags from '../src/parts/MenuItemFlags/MenuItemFlags.ts'
 const getIds = (entries: readonly { readonly id: string }[]): readonly string[] => entries.map((entry) => entry.id)
 
 test('lists the viewlet menus', () => {
-  expect(BrowserMenuEntries.getMenuIds()).toEqual([MenuEntryId.SimpleBrowserTab, MenuEntryId.SimpleBrowserToolbar, MenuEntryId.SimpleBrowserDownloads])
+  expect(BrowserMenuEntries.getMenuIds()).toEqual([
+    MenuEntryId.SimpleBrowserTab,
+    MenuEntryId.SimpleBrowserToolbar,
+    MenuEntryId.SimpleBrowserDownloads,
+  ])
 })
 
 test('returns page entries for links, selections and images', () => {

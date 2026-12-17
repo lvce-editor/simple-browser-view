@@ -1,6 +1,6 @@
 import type { ElectronTestContext } from './_responseTest.ts'
 import * as Fixture from './_browserFixture.ts'
-const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> = {
+const cases: Partial<Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>>> = {
   'address-selection': async ({ address, electronApp, expect, guest, page }): Promise<void> => {
     await guest.locator('#draft').fill('retained draft')
     await Fixture.pressControl(address)
@@ -56,7 +56,9 @@ const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> 
   'gesture-disabled': async ({ electronApp, expect, guest, page }): Promise<void> => {
     await guest.locator('#draft').fill('retained draft')
     await Fixture.gesture({ electronApp })
+    // eslint-disable-next-line e2e/no-nondeterministic-values -- waits out the gesture recognition window; wall-clock time is the observed condition
     const recognitionWindowEnds = Date.now() + 450
+    // eslint-disable-next-line e2e/no-nondeterministic-values -- see above
     await expect.poll(() => Date.now()).toBeGreaterThan(recognitionWindowEnds)
     const locator7 = page.locator('.BrowserFullWidth')
     await expect(locator7).toHaveCount(0)
@@ -162,8 +164,9 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
   })
 
   try {
-    if (!cases[scenario]) throw new Error('Unknown browser scenario: ' + scenario)
-    await cases[scenario](fixture)
+    const runCase = cases[scenario]
+    if (!runCase) throw new Error('Unknown browser scenario: ' + scenario)
+    await runCase(fixture)
   } finally {
     await fixture.close()
   }

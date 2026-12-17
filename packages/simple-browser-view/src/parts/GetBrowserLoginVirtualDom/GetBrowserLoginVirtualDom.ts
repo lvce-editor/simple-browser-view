@@ -96,14 +96,14 @@ export const getBrowserLoginVirtualDom = (loginChallenge: LoginChallenge | undef
   if (!loginChallenge) {
     return []
   }
-  const { host, realm, requestId } = loginChallenge
+  const { host = '', realm, requestId } = loginChallenge
   return [
     backdropNode,
     dialogNode,
     titleNode,
     text(UiStrings.SignInToWebsite),
     originNode,
-    text(host || ''),
+    text(host),
     realmNode,
     text(getRealmLabel(realm)),
     {

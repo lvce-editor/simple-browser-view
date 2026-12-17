@@ -1,6 +1,6 @@
 import type { ElectronTestContext } from './_responseTest.ts'
 import * as Fixture from './_browserFixture.ts'
-const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> = {
+const cases: Partial<Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>>> = {
   favicon: async ({ expect, tabs }): Promise<void> => {
     const locator1 = tabs.nth(0).locator('img.SimpleBrowserTabFavicon')
     await expect(locator1).toBeVisible()
@@ -55,8 +55,9 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
   const fixture = await Fixture.start(context, { preferences: preferences[scenario] || {} })
 
   try {
-    if (!cases[scenario]) throw new Error('Unknown browser scenario: ' + scenario)
-    await cases[scenario](fixture)
+    const runCase = cases[scenario]
+    if (!runCase) throw new Error('Unknown browser scenario: ' + scenario)
+    await runCase(fixture)
   } finally {
     await fixture.close()
   }

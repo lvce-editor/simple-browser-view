@@ -1,3 +1,4 @@
+/* eslint-disable e2e/no-nondeterministic-values -- these cases measure the double-Control recognition window, so wall-clock time is the observed condition, not test input */
 import type { ElectronTestContext } from './_responseTest.ts'
 import * as Fixture from './_browserFixture.ts'
 

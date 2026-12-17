@@ -18,8 +18,8 @@ export const test = async ({ expect, page }: ElectronTestContext): Promise<void>
     const heading = webContentsPage.locator('#greeting')
     await expect(heading).toBeVisible()
     await expect(heading).toHaveText('hello world')
-    expect(await SimpleBrowser.getHtml(webContentsPage)).toContain('<h1 id="greeting">hello world</h1>')
-    expect(await SimpleBrowser.getComputedStyle(webContentsPage, '#greeting', 'display')).toBe('block')
+    await expect(await SimpleBrowser.getHtml(webContentsPage)).toContain('<h1 id="greeting">hello world</h1>')
+    await expect(await SimpleBrowser.getComputedStyle(webContentsPage, '#greeting', 'display')).toBe('block')
   } finally {
     await server.close()
   }

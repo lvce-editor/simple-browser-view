@@ -1,7 +1,7 @@
 import type { ElectronTestContext } from './_responseTest.ts'
 import * as Fixture from './_browserFixture.ts'
 import * as SimpleBrowser from './_simpleBrowser.ts'
-const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> = {
+const cases: Partial<Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>>> = {
   disabled: async ({ address, electronApp, expect, page, suggestions }): Promise<void> => {
     await address.fill('known')
     const quietPeriodEnds = Date.now() + 400
@@ -146,15 +146,16 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
   const fixture = await Fixture.start(context, {
     preferences: { 'simpleBrowser.suggestions': scenario !== 'disabled' },
     storage: {
-      'simple-browser-history': JSON.stringify([{ date: Date.now(), url: 'https://known.example/article' }]),
+      'simple-browser-history': JSON.stringify([{ date: Date.UTC(2026, 0, 1), url: 'https://known.example/article' }]),
       'simple-browser-search-history': JSON.stringify(['known first', 'known second', 'offline local']),
     },
   })
   await fixture.guest.route('https://known.example/**', (route) => route.fulfill({ body: '<h1>Typed address</h1>', contentType: 'text/html' }))
   const { electronApp } = fixture
   try {
-    if (!cases[scenario]) throw new Error('Unknown browser scenario: ' + scenario)
-    await cases[scenario](fixture)
+    const runCase = cases[scenario]
+    if (!runCase) throw new Error('Unknown browser scenario: ' + scenario)
+    await runCase(fixture)
   } finally {
     await electronApp.evaluate(({ session }) => session.defaultSession.protocol.unhandle('https'))
     await fixture.close()

@@ -3,6 +3,7 @@ import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import * as BrowserLifecycle from '../BrowserLifecycle/BrowserLifecycle.ts'
 import * as BrowserRenderers from '../BrowserRenderers/BrowserRenderers.ts'
 import * as BrowserViewStates from '../BrowserViewStates/BrowserViewStates.ts'
+import { getItemAtIndex } from '../GetItemAtIndex/GetItemAtIndex.ts'
 
 interface RenderedStates {
   readonly newState: BrowserViewState
@@ -30,7 +31,7 @@ export const render2 = (uid: number, diffResult: readonly number[]): readonly Re
   pendingAfterRender.set(uid, { newState, oldState: pending?.oldState ?? oldState })
   const commands: RenderCommand[] = []
   for (const index of diffResult) {
-    const renderer = BrowserRenderers.renderers[index]
+    const renderer = getItemAtIndex(BrowserRenderers.renderers, index)
     if (renderer) {
       commands.push(...renderer.apply(oldState, newState))
     }

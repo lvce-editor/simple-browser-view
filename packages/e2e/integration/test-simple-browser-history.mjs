@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { fixtureUrl, root } from './fixture.mjs'
-const { parseKeyBindingString } = await import(new URL('packages/renderer-worker/src/parts/ParseKeyBindingString/ParseKeyBindingString.js', fixtureUrl))
+const { parseKeyBindingString } = await import(
+  new URL('packages/renderer-worker/src/parts/ParseKeyBindingString/ParseKeyBindingString.js', fixtureUrl)
+)
 import { createRequire } from 'node:module'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

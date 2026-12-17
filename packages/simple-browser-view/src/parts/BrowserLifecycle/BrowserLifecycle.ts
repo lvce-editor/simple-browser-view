@@ -172,6 +172,7 @@ export const handleSettingsChanged = async (state: BrowserViewState): Promise<Br
     return state
   }
   const { openExternalLinks: _openExternalLinks, ...statePreferences } = preferences
+  // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
   let nextState: BrowserViewState = { ...state, ...statePreferences }
   if (suggestionsNeedClosing) {
     nextState = await BrowserSuggestions.closeSuggestions(nextState)

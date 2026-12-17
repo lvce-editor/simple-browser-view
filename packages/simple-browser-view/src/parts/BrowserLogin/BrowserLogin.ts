@@ -21,6 +21,7 @@ export const handleLogin = async (state: BrowserViewState, browserViewId: unknow
   }
   const shouldShowOverlay = loginChallenges.length === 0
   const nextState: BrowserViewState = {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
     ...state,
     loginChallenges: [...loginChallenges, { ...challenge, browserViewId: actualBrowserViewId }],
   }
@@ -36,6 +37,7 @@ const settleLogin = async (state: BrowserViewState, requestId: string, credentia
     ? ElectronWebContentsViewFunctions.acceptLogin(requestId, credentials.username, credentials.password)
     : ElectronWebContentsViewFunctions.cancelLogin(requestId))
   const loginChallenges = challenges.filter((pending) => pending.requestId !== requestId)
+  // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
   const nextState = { ...state, loginChallenges }
   return loginChallenges.length === 0 ? BrowserOverlay.hideOverlay(nextState, OverlayId.Login) : nextState
 }
