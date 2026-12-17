@@ -1,5 +1,6 @@
 import type { BrowserViewState } from '../BrowserViewState/BrowserViewState.ts'
 import * as BrowserHistory from '../BrowserHistory/BrowserHistory.ts'
+import { getItemAtIndex } from '../GetItemAtIndex/GetItemAtIndex.ts'
 
 export const handleHistoryInput = (state: BrowserViewState, value: string): BrowserViewState => {
   return {
@@ -20,6 +21,7 @@ export const handleHistoryScroll = (state: BrowserViewState, scrollTop: number, 
 export const clearHistory = async (state: BrowserViewState): Promise<BrowserViewState> => {
   const history = await BrowserHistory.clear()
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
     ...state,
     history,
     historyScrollTop: 0,
@@ -28,7 +30,7 @@ export const clearHistory = async (state: BrowserViewState): Promise<BrowserView
 
 export const removeHistoryEntry = async (state: BrowserViewState, index: unknown): Promise<BrowserViewState> => {
   const { history: oldHistory } = state
-  const entry = oldHistory[Number(index)]
+  const entry = getItemAtIndex(oldHistory, Number(index))
   if (!entry) {
     return state
   }
@@ -37,6 +39,7 @@ export const removeHistoryEntry = async (state: BrowserViewState, index: unknown
     return state
   }
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
     ...state,
     history,
     historyScrollTop: 0,

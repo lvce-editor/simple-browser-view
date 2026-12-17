@@ -14,7 +14,7 @@ export const test = async ({ expect, page }: ElectronTestContext): Promise<void>
 
     const devtoolsPage = await SimpleBrowser.openDevtools(page)
 
-    expect(devtoolsPage.url()).toMatch(/^devtools:\/\//)
+    await expect(devtoolsPage.url()).toMatch(/^devtools:\/\//)
   } finally {
     await server.close()
   }

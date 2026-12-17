@@ -57,5 +57,5 @@ test('legacy fully encoded memfs URLs remain decodable', () => {
 })
 
 test('malformed encoding fails before opening a native browser', () => {
-  expect(() => decode('html-preview:///%xy')).toThrow()
+  expect(() => decode('html-preview:///%xy')).toThrow(URIError)
 })

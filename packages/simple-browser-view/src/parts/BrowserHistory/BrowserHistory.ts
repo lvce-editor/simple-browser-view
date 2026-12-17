@@ -47,10 +47,8 @@ export const normalize = (value: unknown): readonly HistoryEntry[] => {
     }
     entries.push(entry)
   }
-  if (!isSorted) {
-    entries.sort((a, b) => b.date - a.date)
-  }
-  return entries.length > maximumEntries ? entries.slice(0, maximumEntries) : entries
+  const sortedEntries = isSorted ? entries : entries.toSorted((a, b) => b.date - a.date)
+  return sortedEntries.length > maximumEntries ? sortedEntries.slice(0, maximumEntries) : sortedEntries
 }
 
 const loadFromStorage = async (): Promise<readonly HistoryEntry[]> => {

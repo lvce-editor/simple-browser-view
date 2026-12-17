@@ -14,6 +14,7 @@ import * as BrowserVisitedSites from '../BrowserVisitedSites/BrowserVisitedSites
 import * as ElectronWebContentsViewFunctions from '../ElectronWebContentsViewFunctions/ElectronWebContentsViewFunctions.ts'
 import * as ExtensionViewUrl from '../ExtensionViewUrl/ExtensionViewUrl.ts'
 import * as FocusKey from '../FocusKey/FocusKey.ts'
+import { getItemAtIndex } from '../GetItemAtIndex/GetItemAtIndex.ts'
 import * as HtmlPreviewUrl from '../HtmlPreviewUrl/HtmlPreviewUrl.ts'
 import * as IframeSrc from '../IframeSrc/IframeSrc.ts'
 import * as SimpleBrowserFavicon from '../SimpleBrowserFavicon/SimpleBrowserFavicon.ts'
@@ -60,6 +61,7 @@ const navigateInIframe = async (state: BrowserViewState, iframeSrc: string, valu
   await BrowserPreview.dispose(tabs[selectedTabIndex])
   const tab = BrowserTabs.createTab({ iframeSrc, inputValue: value, title: new URL(iframeSrc).host })
   return BrowserTabCommands.switchToTab(
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
     { ...state, addressValueVersion: addressValueVersion + 1 },
     tabs.with(selectedTabIndex, tab),
     selectedTabIndex,
@@ -311,7 +313,7 @@ export const handleDownloadStateChanged = (
 
 export const handleFaviconError = (state: BrowserViewState, index: unknown, src: string): BrowserViewState => {
   const { tabs } = state
-  const tab = tabs[Number(index)]
+  const tab = getItemAtIndex(tabs, Number(index))
   if (!tab || tab.favicon !== src) {
     return state
   }

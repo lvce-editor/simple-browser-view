@@ -3,6 +3,7 @@ import type { LoginChallenge } from '../LoginChallenge/LoginChallenge.ts'
 import * as BrowserTabs from '../BrowserTabs/BrowserTabs.ts'
 import * as BrowserVisibility from '../BrowserVisibility/BrowserVisibility.ts'
 import * as ElectronWebContentsViewFunctions from '../ElectronWebContentsViewFunctions/ElectronWebContentsViewFunctions.ts'
+import { getItemAtIndex } from '../GetItemAtIndex/GetItemAtIndex.ts'
 import * as OverlayId from '../OverlayId/OverlayId.ts'
 import * as PrettyBytes from '../PrettyBytes/PrettyBytes.ts'
 import * as SimpleBrowserSnapshot from '../SimpleBrowserSnapshot/SimpleBrowserSnapshot.ts'
@@ -16,7 +17,7 @@ export const showOverlay = async (state: BrowserViewState, overlayId: string): P
     return state
   }
   const overlayIds = [...oldOverlayIds, overlayId]
-  const selectedTab = tabs[selectedTabIndex]
+  const selectedTab = getItemAtIndex(tabs, selectedTabIndex)
   if (oldSnapshot || selectedTab?.pageSnapshot) {
     return {
       ...state,
@@ -30,6 +31,7 @@ export const showOverlay = async (state: BrowserViewState, overlayId: string): P
       snapshot = SimpleBrowserSnapshot.create(bytes)
     }
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
       ...state,
       overlayIds,
       snapshot,
@@ -61,6 +63,7 @@ export const hideOverlay = async (state: BrowserViewState, overlayId: string): P
     SimpleBrowserSnapshot.dispose(snapshot)
   }
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
     ...state,
     overlayIds,
     snapshot: '',
@@ -100,7 +103,7 @@ export const showTabHover = async (
     return state
   }
   const tabIndex = Number(index)
-  const tab = tabs[tabIndex]
+  const tab = getItemAtIndex(tabs, tabIndex)
   if (!tab || tabHover?.index === tabIndex) {
     return state
   }
@@ -167,6 +170,7 @@ export const removeLoginChallenges = async (
     await Promise.all(removed.map((challenge) => ElectronWebContentsViewFunctions.cancelLogin(challenge.requestId)))
   }
   const loginChallenges = challenges.filter((challenge) => !predicate(challenge))
+  // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
   const nextState = { ...state, loginChallenges }
   return loginChallenges.length === 0 ? hideOverlay(nextState, OverlayId.Login) : nextState
 }

@@ -8,8 +8,10 @@ export const test = async ({ electronApp, expect, page }: ElectronTestContext): 
   try {
     await Fixture.pressControl(page.getByRole('button', { exact: true, name: 'New Tab' }))
 
-    const firstTab = page.locator('.SimpleBrowserTab').nth(0)
-    const secondTab = page.locator('.SimpleBrowserTab').nth(1)
+    const tabs = page.locator('.SimpleBrowserTab')
+    await expect(tabs).toHaveCount(2)
+    const firstTab = tabs.nth(0)
+    const secondTab = tabs.nth(1)
     await expect(secondTab).toHaveAttribute('aria-selected', 'true')
 
     // Pressing the close button on a background tab must not activate it.

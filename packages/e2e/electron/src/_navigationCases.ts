@@ -1,7 +1,7 @@
 import type { ElectronTestContext } from './_responseTest.ts'
 import * as Fixture from './_browserFixture.ts'
 import * as SimpleBrowser from './_simpleBrowser.ts'
-const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> = {
+const cases: Partial<Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>>> = {
   'address-focus-page': async ({ address, browser, electronApp, expect, guest, server }): Promise<void> => {
     await guest.locator('#draft').focus()
     await electronApp.evaluate(({ webContents }, url) => {
@@ -115,8 +115,9 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
   const fixture = await Fixture.start(context)
 
   try {
-    if (!cases[scenario]) throw new Error('Unknown browser scenario: ' + scenario)
-    await cases[scenario](fixture)
+    const runCase = cases[scenario]
+    if (!runCase) throw new Error('Unknown browser scenario: ' + scenario)
+    await runCase(fixture)
   } finally {
     await fixture.close()
   }

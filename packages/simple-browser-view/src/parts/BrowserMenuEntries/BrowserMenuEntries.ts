@@ -1,5 +1,6 @@
 import type { MenuEntry } from '../MenuEntry/MenuEntry.ts'
 import * as BrowserViewStates from '../BrowserViewStates/BrowserViewStates.ts'
+import { getItemAtIndex } from '../GetItemAtIndex/GetItemAtIndex.ts'
 import * as MenuEntryId from '../MenuEntryId/MenuEntryId.ts'
 import * as MenuItemFlags from '../MenuItemFlags/MenuItemFlags.ts'
 import * as UiStrings from '../UiStrings/UiStrings.ts'
@@ -168,7 +169,7 @@ const getTabMenuEntries = (uid: number, index: unknown): readonly MenuEntry[] =>
   }
   const { tabs } = stateTuple.newState
   const tabIndex = Number(index)
-  const tab = tabs[tabIndex]
+  const tab = getItemAtIndex(tabs, tabIndex)
   if (!tab) {
     return []
   }

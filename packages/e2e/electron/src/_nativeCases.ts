@@ -10,7 +10,7 @@ interface NativeFixture extends Fixture.BrowserFixture {
   readonly openMenu: (selector: string) => Promise<readonly NativeMenuEntry[]>
 }
 
-const cases: Record<string, (fixture: NativeFixture) => Promise<void>> = {
+const cases: Partial<Record<string, (fixture: NativeFixture) => Promise<void>>> = {
   'copy-image': async ({ choose, electronApp, expect, openMenu }): Promise<void> => {
     await electronApp.evaluate(({ clipboard }) => clipboard.clear())
     await openMenu('#picture')
@@ -246,8 +246,9 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
     }, label)
   }
   try {
-    if (!cases[scenario]) throw new Error('Unknown browser scenario: ' + scenario)
-    await cases[scenario]({ ...fixture, choose, openMenu })
+    const runCase = cases[scenario]
+    if (!runCase) throw new Error('Unknown browser scenario: ' + scenario)
+    await runCase({ ...fixture, choose, openMenu })
   } finally {
     await electronApp.evaluate(({ BrowserWindow, Menu, webContents }, url) => {
       Menu.prototype.popup = globalThis['originalBrowserMenuPopup']

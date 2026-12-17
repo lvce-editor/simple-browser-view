@@ -23,6 +23,7 @@ export const test = async ({ electronApp, expect, page }: ElectronTestContext): 
     { args: ['simple-browser://'], command: 'Layout.showPreview', key: 2580, source: 'User' },
   ])
   await Fixture.reset({ electronApp, expect, page })
+  // eslint-disable-next-line e2e/require-await -- BrowserContext.setDefaultTimeout is synchronous and returns void
   page.context().setDefaultTimeout(15_000)
   await page.locator('.Workbench').waitFor({ state: 'visible' })
   await page.locator('.SideBar .Explorer').waitFor({ state: 'visible' })
@@ -39,7 +40,10 @@ export const test = async ({ electronApp, expect, page }: ElectronTestContext): 
   await expect(locator2).toBeVisible()
 
   const popup = page.locator('.Viewlet.DefineKeyBinding')
-  const firstKeybinding = keybindings.locator('.TableBody .TableRow').nth(0)
+  const keybindingRows = keybindings.locator('.TableBody .TableRow')
+  await expect(keybindingRows).not.toHaveCount(0)
+  const firstKeybinding = keybindingRows.nth(0)
+  // eslint-disable-next-line e2e/require-count-before-nth-interaction -- the keybindings table is virtualized, so its row count depends on the viewport; the assertion above waits for rows to render
   await firstKeybinding.dblclick()
   await expect(popup).toBeVisible()
   const locator3 = popup.locator('input')

@@ -19,6 +19,7 @@ export const closeFind = async (state: BrowserViewState, restoreFocus: boolean =
     return state
   }
   await SharedProcess.invoke('BrowserFind.stop', browserViewId)
+  // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
   const next = { ...state, findActiveMatch: 0, findMatches: 0, findVisible: false, headerHeight: headerHeight - findHeight }
   await BrowserResize.resizeEffect(next)
   await ElectronWebContentsViewFunctions.setFallthroughKeyBindings(browserViewId, fallThroughKeyBindings)

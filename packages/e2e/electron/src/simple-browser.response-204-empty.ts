@@ -28,7 +28,7 @@ export const test = async ({ expect, page }: ElectronTestContext): Promise<void>
     // HTTP 204 keeps the existing document; locator assertions wait for a navigation
     // that never commits in this Electron fixture. Read the retained document directly.
     await expect.poll(() => webContentsPage.evaluate(() => document.querySelector('h1')?.textContent)).toBe('Existing content')
-    expect(webContentsPage.url()).toBe(`${contentServer.url}/`)
+    await expect(webContentsPage.url()).toBe(`${contentServer.url}/`)
   } finally {
     await Promise.all([contentServer.close(), noContentServer.close()])
   }

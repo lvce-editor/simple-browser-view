@@ -1,6 +1,6 @@
 import type { ElectronTestContext } from './_responseTest.ts'
 import * as Fixture from './_browserFixture.ts'
-const cases: Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>> = {
+const cases: Partial<Record<string, (fixture: Fixture.BrowserFixture) => Promise<void>>> = {
   'close-active': async ({ address, expect, guest, newTab, server, tabs }): Promise<void> => {
     await guest.locator('#draft').fill('keep first draft')
     await newTab('/two')
@@ -139,8 +139,9 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
   const fixture = await Fixture.start(context)
 
   try {
-    if (!cases[scenario]) throw new Error('Unknown browser scenario: ' + scenario)
-    await cases[scenario](fixture)
+    const runCase = cases[scenario]
+    if (!runCase) throw new Error('Unknown browser scenario: ' + scenario)
+    await runCase(fixture)
   } finally {
     await fixture.close()
   }

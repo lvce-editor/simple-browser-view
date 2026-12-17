@@ -27,6 +27,7 @@ const isValidFilePath = (input: string): boolean => input.startsWith('/')
 const isLocalHostUrlWithOutHttp = (input: string): boolean => input.startsWith('localhost:')
 
 const findShortcut = (input: string, shortcuts: readonly SearchShortcut[]): SearchShortcut | undefined => {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- shortcuts come from user settings, which are not validated at runtime
   return shortcuts.find((shortcut) => shortcut && shortcut.prefix === input && typeof shortcut.url === 'string')
 }
 

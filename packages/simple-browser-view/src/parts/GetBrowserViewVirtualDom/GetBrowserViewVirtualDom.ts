@@ -11,6 +11,7 @@ import * as GetBrowserSuggestionsVirtualDom from '../GetBrowserSuggestionsVirtua
 import * as GetBrowserTabHoverVirtualDom from '../GetBrowserTabHoverVirtualDom/GetBrowserTabHoverVirtualDom.ts'
 import * as GetBrowserTabsVirtualDom from '../GetBrowserTabsVirtualDom/GetBrowserTabsVirtualDom.ts'
 import * as GetInlineSuggestion from '../GetInlineSuggestion/GetInlineSuggestion.ts'
+import { getItemAtIndex } from '../GetItemAtIndex/GetItemAtIndex.ts'
 import * as GetSimpleBrowserHistoryVirtualDom from '../GetSimpleBrowserHistoryVirtualDom/GetSimpleBrowserHistoryVirtualDom.ts'
 import * as OverlayId from '../OverlayId/OverlayId.ts'
 import * as SimpleBrowserUrl from '../SimpleBrowserUrl/SimpleBrowserUrl.ts'
@@ -140,7 +141,7 @@ export const getBrowserViewVirtualDom = (state: BrowserViewState): readonly Virt
     tabs,
     tabsEnabled,
   } = state
-  const selectedTab = tabs[selectedTabIndex]
+  const selectedTab = getItemAtIndex(tabs, selectedTabIndex)
   const isHistoryTab = SimpleBrowserUrl.isHistoryUrl(selectedTab?.iframeSrc)
   const historyDom = getHistoryVirtualDom(state, isHistoryTab)
   const pageSnapshotDom = selectedTab?.pageSnapshot?.dom ?? []
@@ -148,7 +149,7 @@ export const getBrowserViewVirtualDom = (state: BrowserViewState): readonly Virt
   const isDownloading = downloadStatuses.includes('downloading')
   const showDownloadsButton = isDownloading || downloadStatuses.includes('completed')
   const isNewTab = Boolean(!isHistoryTab && selectedTab && !selectedTab.browserViewId && !selectedTab.iframeSrc)
-  const loginChallenge = loginChallenges[0]
+  const loginChallenge = loginChallenges.at(0)
   // The page snapshot and history are hidden behind a captured snapshot, so only count rendered children.
   const visibleHistoryDom = snapshot ? [] : historyDom
   const childCount =

@@ -4,6 +4,7 @@ import * as BrowserMenuEntries from '../BrowserMenuEntries/BrowserMenuEntries.ts
 import * as BrowserPreview from '../BrowserPreview/BrowserPreview.ts'
 import * as BrowserTabCommands from '../BrowserTabCommands/BrowserTabCommands.ts'
 import * as ElectronWebContentsViewFunctions from '../ElectronWebContentsViewFunctions/ElectronWebContentsViewFunctions.ts'
+import { getItemAtIndex } from '../GetItemAtIndex/GetItemAtIndex.ts'
 import * as GetWindowZoomLevel from '../GetWindowZoomLevel/GetWindowZoomLevel.ts'
 import * as MenuEntryId from '../MenuEntryId/MenuEntryId.ts'
 import * as SimpleBrowserUrl from '../SimpleBrowserUrl/SimpleBrowserUrl.ts'
@@ -16,6 +17,7 @@ export const backward = async (state: BrowserViewState): Promise<BrowserViewStat
   await ElectronWebContentsViewFunctions.backward(browserViewId)
   const { canGoBack, canGoForward, url } = await ElectronWebContentsViewFunctions.getStats(browserViewId)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
     ...state,
     canGoBack,
     canGoForward,
@@ -34,6 +36,7 @@ export const forward = async (state: BrowserViewState): Promise<BrowserViewState
   }
   const newCanGoForward = await ElectronWebContentsViewFunctions.forward(browserViewId)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
     ...state,
     canGoBack: true,
     canGoForward: Boolean(newCanGoForward),
@@ -46,6 +49,7 @@ export const cancelNavigation = async (state: BrowserViewState): Promise<Browser
   await ElectronWebContentsViewFunctions.cancelNavigation(browserViewId)
   const { canGoBack, canGoForward, url } = await ElectronWebContentsViewFunctions.getStats(browserViewId)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
     ...state,
     canGoBack,
     canGoForward,
@@ -56,7 +60,7 @@ export const cancelNavigation = async (state: BrowserViewState): Promise<Browser
 
 export const reload = async (state: BrowserViewState): Promise<BrowserViewState> => {
   const { browserViewId, selectedTabIndex, tabs } = state
-  const tab = tabs[selectedTabIndex]
+  const tab = getItemAtIndex(tabs, selectedTabIndex)
   if (tab?.previewUid) {
     await BrowserPreview.reload(tab)
     return state
@@ -66,6 +70,7 @@ export const reload = async (state: BrowserViewState): Promise<BrowserViewState>
   }
   await ElectronWebContentsViewFunctions.reload(browserViewId)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
     ...state,
     isLoading: true,
   }
@@ -80,6 +85,7 @@ const setZoomLevel = async (state: BrowserViewState, zoomLevel: number): Promise
     await ElectronWebContentsViewFunctions.setZoomLevel(browserViewId, zoomLevel)
   }
   const newTabs = tabs.with(selectedTabIndex, { ...tabs[selectedTabIndex], zoomLevel })
+  // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- commands run through ViewletRegistry.wrapSerialCommand, which queues commands per uid; moving to a latest-state API is a separate refactor
   return { ...state, tabs: newTabs, zoomLevel }
 }
 
