@@ -4,12 +4,12 @@ const nonZeroPixelWidthRegex = /^[1-9]\d*(?:\.\d+)?px$/
 
 export const name = 'viewlet.simple-browser-history'
 
-export const test: Test = async ({ Command, expect, Locator }) => {
+export const test: Test = async ({ Command, expect, Locator, Main }) => {
   await Command.execute('LocalStorage.setJson', 'simple-browser-history', [
     { date: Date.UTC(2026, 8, 2, 11, 15), url: 'https://older.example' },
     { date: Date.UTC(2026, 8, 3, 12, 30), url: 'https://newer.example/docs' },
   ])
-  await Command.execute('Main.openUri', 'simple-browser-history://')
+  await Main.openUri('simple-browser-history://')
 
   const historyView = Locator('.SimpleBrowserHistory')
   await expect(historyView).toBeVisible()

@@ -37,12 +37,15 @@ test('includes the simple browser settings contribution in the build', async () 
     },
   })
 
-  assert.deepEqual(settings.find(({ id }) => id === 'simpleBrowser.tabHover.enabled'), {
-    category: 'features',
-    description: 'Controls whether hovering over a simple browser tab shows its full title and memory usage',
-    heading: 'Simple Browser Tab Hover',
-    id: 'simpleBrowser.tabHover.enabled',
-    type: 'boolean',
-    value: false,
-  })
+  assert.deepEqual(
+    settings.find(({ id }) => id === 'simpleBrowser.tabHover.enabled'),
+    {
+      category: 'features',
+      description: 'Controls whether hovering over a simple browser tab shows its full title and memory usage',
+      heading: 'Simple Browser Tab Hover',
+      id: 'simpleBrowser.tabHover.enabled',
+      type: 'boolean',
+      value: false,
+    },
+  )
 })
