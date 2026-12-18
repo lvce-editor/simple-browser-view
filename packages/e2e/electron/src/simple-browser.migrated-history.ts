@@ -15,7 +15,7 @@ export const test = async ({ electronApp, expect, page }: ElectronTestContext): 
       { date: Date.UTC(2026, 8, 3, 12, 30), url: 'https://newer.example/docs' },
     ],
   )
-  await Fixture.command(page, 'Simple Browser: Open History')
+  await Fixture.command({ expect, page }, 'Simple Browser: Open History')
 
   const historyView = page.locator('.SimpleBrowserHistory')
   await expect(historyView).toBeVisible()

@@ -80,10 +80,10 @@ const cases: Partial<Record<string, (fixture: Fixture.BrowserFixture) => Promise
   },
   'palette-toggle': async ({ expect, guest, page }): Promise<void> => {
     await guest.locator('#draft').fill('retained draft')
-    await Fixture.command(page, 'Simple Browser: Toggle Full Width')
+    await Fixture.command({ expect, page }, 'Simple Browser: Toggle Full Width')
     const locator12 = page.locator('.BrowserFullWidth')
     await expect(locator12).toHaveCount(1)
-    await Fixture.command(page, 'Simple Browser: Toggle Full Width')
+    await Fixture.command({ expect, page }, 'Simple Browser: Toggle Full Width')
     const locator13 = page.locator('.BrowserFullWidth')
     await expect(locator13).toHaveCount(0)
   },
@@ -150,7 +150,7 @@ const cases: Partial<Record<string, (fixture: Fixture.BrowserFixture) => Promise
         ),
       )
       .toBe(true)
-    await Fixture.command(page, 'Layout: Toggle Panel')
+    await Fixture.command({ expect, page }, 'Layout: Toggle Panel')
     const locator18 = page.locator('.BrowserFullWidth')
     await expect(locator18).toHaveCount(0)
     const locator19 = page.locator('.Panel')
