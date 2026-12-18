@@ -166,3 +166,80 @@ jobs:
           if test -f "$RUNNER_TEMP/weston.pid"; then
             kill -- "-$(cat "$RUNNER_TEMP/weston.pid")" 2>/dev/null || true
           fi
+
+  # TEMPORARY: repeat the flaky Electron scenarios to collect evidence. Remove before merging.
+  stress:
+    strategy:
+      fail-fast: false
+      matrix:
+        display: [xvfb, wayland]
+        attempt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    name: stress (${{ matrix.display }} ${{ matrix.attempt }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      WAYLAND_DISPLAY: wayland-1
+      XDG_RUNTIME_DIR: /tmp/lvce-wayland-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+      - name: Compute node modules cache key
+        id: nodeModulesCacheKey
+        run: echo "value=$(node packages/build/src/computeNodeModulesCacheKey.js)" >> $GITHUB_OUTPUT
+        shell: bash
+      - uses: actions/cache@v6
+        id: npm-cache
+        with:
+          path: '**/node_modules'
+          key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
+      - name: npm ci
+        run: npm ci
+        if: steps.npm-cache.outputs.cache-hit != 'true'
+      - name: Cache Electron app
+        uses: actions/cache@v4
+        with:
+          path: packages/e2e/.test-with-playwright/electron
+          key: ${{ runner.os }}-simple-browser-electron-${{ env.LVCE_ELECTRON_VERSION }}
+      - name: Start Weston
+        if: matrix.display == 'wayland'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes wayland-utils weston
+          mkdir -p "$XDG_RUNTIME_DIR"
+          chmod 700 "$XDG_RUNTIME_DIR"
+          setsid xvfb-run -a -s "-screen 0 1920x1080x24" weston --backend=x11-backend.so --renderer=pixman --width=1920 --height=1080 --socket="$WAYLAND_DISPLAY" --idle-time=0 > "$RUNNER_TEMP/weston.log" 2>&1 &
+          for attempt in {1..30}; do
+            if test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"; then
+              break
+            fi
+            sleep 1
+          done
+          test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+      - name: Stress Electron e2e
+        working-directory: ./packages/e2e
+        env:
+          DEBUG: pw:browser
+        run: |
+          exec > >(tee "$RUNNER_TEMP/stress.log") 2>&1
+          failed=0
+          for round in 1 2; do
+            for filter in native-devtools native-inspect basic-auth migrated-history workspace-palette; do
+              if test '${{ matrix.display }}' = wayland; then
+                (unset DISPLAY; npm run e2e:electron -- --filter=$filter --electron-arg=--no-sandbox --electron-arg=--disable-gpu --electron-arg=--ozone-platform=wayland --electron-arg=--ozone-platform-hint=wayland --electron-env=WAYLAND_DISPLAY=$WAYLAND_DISPLAY) || failed=1
+              else
+                xvfb-run -a npm run e2e:electron -- --filter=$filter || failed=1
+              fi
+            done
+          done
+          exit $failed
+      - name: Upload stress logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stress-${{ matrix.display }}-${{ matrix.attempt }}
+          path: |
+            ${{ runner.temp }}/stress.log
+            packages/e2e/.test-with-playwright/artifacts
+          if-no-files-found: ignore
