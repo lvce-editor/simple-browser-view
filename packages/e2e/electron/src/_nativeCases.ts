@@ -257,7 +257,8 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
     if (Fixture.isRunning(electronApp)) {
       // Leave guest DevTools open: closing them while the frontend is still initializing (about 0.4s after
       // Toggle Developer Tools or Inspect Element) crashes Electron 44 with SIGTRAP. Every case runs in a fresh
-      // Electron process that the launcher closes afterwards, and abnormal exits are still reported by the fixture.
+      // Electron process that the launcher closes afterwards. Electron can still crash while quitting with guest
+      // DevTools open; the fixture logs such exits with their signal, but they happen after the case has finished.
       await electronApp.evaluate(({ BrowserWindow, Menu, webContents }, url) => {
         Menu.prototype.popup = globalThis['originalBrowserMenuPopup']
         BrowserWindow.getAllWindows()[0].webContents.setZoomLevel(0)
