@@ -224,8 +224,8 @@ jobs:
         run: |
           exec > >(tee "$RUNNER_TEMP/stress.log") 2>&1
           failed=0
-          for round in 1 2; do
-            for filter in native-devtools native-inspect basic-auth migrated-history workspace-palette; do
+          for round in 1 2 3 4; do
+            for filter in native-devtools-menu native-inspect basic-auth; do
               if test '${{ matrix.display }}' = wayland; then
                 (unset DISPLAY; npm run e2e:electron -- --filter=$filter --electron-arg=--no-sandbox --electron-arg=--disable-gpu --electron-arg=--ozone-platform=wayland --electron-arg=--ozone-platform-hint=wayland --electron-env=WAYLAND_DISPLAY=$WAYLAND_DISPLAY) || failed=1
               else

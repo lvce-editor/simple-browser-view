@@ -156,7 +156,9 @@ export const start = async (
       await writeFile(join(artifactDirectory, `${process.env.SIMPLE_BROWSER_TEST_NAME || 'browser'}.errors.json`), JSON.stringify(errors))
       // A crashed app cannot return its trace; the exit status is already in the errors file and the browser logs.
       if (isRunning(context.electronApp)) {
+        process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} tracing stop start\n`)
         await context.page.context().tracing.stop({ path: join(artifactDirectory, `${process.env.SIMPLE_BROWSER_TEST_NAME || 'browser'}.zip`) })
+        process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} tracing stop done\n`)
       }
     } finally {
       context.page.off('pageerror', onPageError)

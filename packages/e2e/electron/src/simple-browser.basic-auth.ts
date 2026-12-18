@@ -10,8 +10,18 @@ const password = ['test', 'password'].join('-')
 const credentials = [username, password].join(':')
 const expectedAuthorization = `Basic ${Buffer.from(credentials).toString('base64')}`
 
-export const test = async ({ expect, page }: ElectronTestContext): Promise<void> => {
+export const test = async ({ electronApp, expect, page }: ElectronTestContext): Promise<void> => {
+  // TEMPORARY diagnostics
+  const log = (message: string): void => {
+    process.stderr.write(`[simple-browser-e2e] AUTH ${Date.now()} ${message}\n`)
+  }
+  await electronApp.evaluate(({ app }) => {
+    app.on('login', (_event, contents, details, authInfo) => {
+      console.error(`[simple-browser-e2e] AUTH ${Date.now()} main login wc=${contents?.id} url=${details.url} first=${details.firstAuthAttempt} realm=${authInfo.realm}`)
+    })
+  })
   const server = await TestServer.start((request, response) => {
+    log(`server ${request.method} ${request.url} auth=${request.headers.authorization ? (request.headers.authorization === expectedAuthorization ? 'correct' : 'wrong') : 'none'}`)
     if (request.url !== '/private') {
       response.writeHead(404)
       response.end()
@@ -31,6 +41,18 @@ export const test = async ({ expect, page }: ElectronTestContext): Promise<void>
     response.end('<!doctype html><html><head><link rel="icon" href="data:,"></head><body><h1>Authenticated content</h1></body></html>')
   })
   const privateUrl = `${server.url}/private`
+  const dump = async (label: string): Promise<void> => {
+    const state = await page.evaluate(() => {
+      const forms = [...document.querySelectorAll('.SimpleBrowserLoginForm')] as HTMLFormElement[]
+      return forms.map((form) => ({
+        active: document.activeElement?.getAttribute('name') || document.activeElement?.className,
+        password: (form.elements.namedItem('password') as HTMLInputElement | null)?.value.length,
+        requestId: form.dataset.requestId,
+        username: (form.elements.namedItem('username') as HTMLInputElement | null)?.value,
+      }))
+    })
+    log(`${label} dialogs=${JSON.stringify(state)}`)
+  }
   try {
     await SimpleBrowser.show(page)
     await SimpleBrowser.setUrl(page, privateUrl)
@@ -53,15 +75,26 @@ export const test = async ({ expect, page }: ElectronTestContext): Promise<void>
     await expect(form).not.toHaveAttribute('data-request-id', firstRequestId ?? '')
     await expect(passwordInput).toHaveValue('')
     await expect(dialog).toBeVisible()
+    await dump('before cancel')
     await Fixture.pressControl(dialog.getByRole('button', { exact: true, name: 'Cancel' }))
+    log('cancel clicked')
     await expect(dialog).toBeHidden({ timeout: 10_000 })
 
+    log('second navigation')
     await SimpleBrowser.setUrl(page, privateUrl)
     await expect(dialog).toBeVisible()
+    await dump('second dialog visible')
     await dialog.getByLabel('Username').fill(username)
     await passwordInput.fill(password)
+    await dump('before correct submit')
     await passwordInput.press('Enter')
-    await expect(dialog).toBeHidden()
+    log('correct submit pressed')
+    try {
+      await expect(dialog).toBeHidden()
+    } catch (error) {
+      await dump('after correct submit failure')
+      throw error
+    }
 
     const webContentsPage = await SimpleBrowser.waitForWebContentsPage(page, privateUrl)
     await expect(webContentsPage.getByRole('heading', { name: 'Authenticated content' })).toBeVisible()
