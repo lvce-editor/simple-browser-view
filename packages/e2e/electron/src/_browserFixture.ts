@@ -1,4 +1,5 @@
 import type { ElectronApplication, Locator, Page } from '@playwright/test'
+import { once } from 'node:events'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ElectronTestContext } from './_responseTest.ts'
@@ -22,14 +23,28 @@ export const pressControl = async (locator: Locator): Promise<void> => {
   await locator.click()
 }
 
-export const command = async (page: Page, label: string): Promise<void> => {
-  await page.bringToFront()
-  await page.keyboard.press('Escape')
-  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Shift+P' : 'Control+Shift+P')
+const commandPaletteShortcut = process.platform === 'darwin' ? 'Meta+Shift+P' : 'Control+Shift+P'
+
+export const command = async ({ expect, page }: Pick<ElectronTestContext, 'expect' | 'page'>, label: string): Promise<void> => {
   const picker = page.locator('.QuickPick')
-  await picker.locator('input').fill(`>${label}`)
-  await pressControl(picker.getByRole('option', { exact: true, name: label }))
-  await picker.waitFor({ state: 'hidden' })
+  const input = picker.locator('input')
+  const option = picker.getByRole('option', { exact: true, name: label })
+  await page.bringToFront()
+  let attempt = 0
+  // The palette can open before every command is registered after a reload; reopening it queries the commands again.
+  await expect(async () => {
+    attempt++
+    if (attempt > 1) process.stderr.write(`[simple-browser-e2e] reopening the command palette for "${label}" (attempt ${attempt})\n`)
+    await page.keyboard.press('Escape')
+    await expect(picker).toBeHidden()
+    await page.keyboard.press(commandPaletteShortcut)
+    await expect(input).toBeFocused()
+    await input.fill(`>${label}`)
+    await expect(input).toHaveValue(`>${label}`)
+    await expect(option).toBeVisible({ timeout: 5000 })
+  }).toPass({ timeout: 20_000 })
+  await pressControl(option)
+  await expect(picker).toBeHidden()
 }
 
 const writeConfiguration = async (electronApp: ElectronApplication, filename: string, values: unknown): Promise<void> => {
@@ -52,6 +67,51 @@ export const settings = async (electronApp: ElectronApplication, values: Readonl
 
 export const keybindings = async (electronApp: ElectronApplication, values: readonly Readonly<Record<string, unknown>>[]): Promise<void> => {
   await writeConfiguration(electronApp, 'keybindings.json', values)
+}
+
+const diagnosticPrefix = '[simple-browser-e2e]'
+
+export const isRunning = (electronApp: ElectronApplication): boolean => {
+  const child = electronApp.process()
+  return child.exitCode === null && child.signalCode === null
+}
+
+const waitForExit = async (electronApp: ElectronApplication, timeout: number): Promise<void> => {
+  if (!isRunning(electronApp)) return
+  try {
+    await once(electronApp.process(), 'exit', { signal: AbortSignal.timeout(timeout) })
+  } catch {
+    // Still running: the failure is unrelated to an Electron exit.
+  }
+}
+
+// Replaces an opaque Playwright "Target ... has been closed" error with the Electron exit status when the app died.
+export const explainFailure = async (electronApp: ElectronApplication, error: unknown): Promise<unknown> => {
+  // The inspector connections close slightly before Node observes the process exit.
+  await waitForExit(electronApp, 2000)
+  if (isRunning(electronApp)) return error
+  const child = electronApp.process()
+  return new Error(
+    `Electron exited during the test (code=${child.exitCode}, signal=${child.signalCode}); see ${diagnosticPrefix} lines in the browser logs`,
+    { cause: error },
+  )
+}
+
+const watchElectron = async (electronApp: ElectronApplication, diagnostics: string[]): Promise<void> => {
+  electronApp.process().once('exit', (code, signal) => {
+    const message = `Electron process exited: code=${code} signal=${signal}`
+    diagnostics.push(message)
+    // The launcher closes the app normally after each test, so only report abnormal exits immediately.
+    if (code !== 0 || signal) process.stderr.write(`${diagnosticPrefix} ${message}\n`)
+  })
+  await electronApp.evaluate(({ app }, prefix) => {
+    app.on('child-process-gone', (_event, details) => {
+      console.error(`${prefix} child-process-gone ${JSON.stringify(details)}`)
+    })
+    app.on('render-process-gone', (_event, contents, details) => {
+      console.error(`${prefix} render-process-gone url=${contents.getURL()} ${JSON.stringify(details)}`)
+    })
+  }, diagnosticPrefix)
 }
 
 export const reset = async ({ electronApp, page }: ElectronTestContext, preferences: Readonly<Record<string, unknown>> = {}): Promise<void> => {
@@ -94,13 +154,17 @@ export const start = async (
   const close = async (): Promise<void> => {
     try {
       await writeFile(join(artifactDirectory, `${process.env.SIMPLE_BROWSER_TEST_NAME || 'browser'}.errors.json`), JSON.stringify(errors))
-      await context.page.context().tracing.stop({ path: join(artifactDirectory, `${process.env.SIMPLE_BROWSER_TEST_NAME || 'browser'}.zip`) })
+      // A crashed app cannot return its trace; the exit status is already in the errors file and the browser logs.
+      if (isRunning(context.electronApp)) {
+        await context.page.context().tracing.stop({ path: join(artifactDirectory, `${process.env.SIMPLE_BROWSER_TEST_NAME || 'browser'}.zip`) })
+      }
     } finally {
       context.page.off('pageerror', onPageError)
       await server?.close()
     }
   }
   try {
+    await watchElectron(context.electronApp, errors)
     await context.expect.poll(() => context.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible())).toBe(true)
     await reset(context, preferences)
     const requests: string[] = []

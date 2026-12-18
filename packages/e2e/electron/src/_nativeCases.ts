@@ -245,18 +245,28 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
       menu.closePopup()
     }, label)
   }
+  let failure: unknown
   try {
     const runCase = cases[scenario]
     if (!runCase) throw new Error('Unknown browser scenario: ' + scenario)
     await runCase({ ...fixture, choose, openMenu })
+  } catch (error) {
+    failure = await Fixture.explainFailure(electronApp, error)
+  }
+  try {
+    if (Fixture.isRunning(electronApp)) {
+      await electronApp.evaluate(({ BrowserWindow, Menu, webContents }, url) => {
+        Menu.prototype.popup = globalThis['originalBrowserMenuPopup']
+        BrowserWindow.getAllWindows()[0].webContents.setZoomLevel(0)
+        const guest = webContents.getAllWebContents().find((item) => item.getURL() === url)
+        guest?.closeDevTools()
+        guest?.setZoomLevel(0)
+      }, guest.url())
+    }
+  } catch (error) {
+    failure ??= await Fixture.explainFailure(electronApp, error)
   } finally {
-    await electronApp.evaluate(({ BrowserWindow, Menu, webContents }, url) => {
-      Menu.prototype.popup = globalThis['originalBrowserMenuPopup']
-      BrowserWindow.getAllWindows()[0].webContents.setZoomLevel(0)
-      const guest = webContents.getAllWebContents().find((item) => item.getURL() === url)
-      guest?.closeDevTools()
-      guest?.setZoomLevel(0)
-    }, guest.url())
     await fixture.close()
   }
+  if (failure !== undefined) throw failure
 }

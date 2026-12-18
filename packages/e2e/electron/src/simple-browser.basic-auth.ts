@@ -1,4 +1,5 @@
 import type { ElectronTestContext } from './_responseTest.ts'
+import * as Fixture from './_browserFixture.ts'
 import * as SimpleBrowser from './_simpleBrowser.ts'
 import * as TestServer from './_testServer.ts'
 
@@ -40,13 +41,20 @@ export const test = async ({ expect, page }: ElectronTestContext): Promise<void>
     await expect(dialog).toContainText('127.0.0.1')
     const passwordInput = dialog.getByLabel('Password')
     await expect(passwordInput).toHaveAttribute('type', 'password')
+    const form = dialog.locator('form')
+    await expect(form).toHaveAttribute('data-request-id', /.+/)
+    const firstRequestId = await form.getAttribute('data-request-id')
     await dialog.getByLabel('Username').fill(username)
     await passwordInput.fill('incorrect-password')
     await passwordInput.press('Enter')
+    // A rejected sign-in settles the first challenge and Electron asks again with a new request id.
+    // Wait for that retry dialog, otherwise Cancel can target the already settled first challenge.
+    await expect(form).toHaveAttribute('data-request-id', /.+/)
+    await expect(form).not.toHaveAttribute('data-request-id', firstRequestId ?? '')
     await expect(passwordInput).toHaveValue('')
     await expect(dialog).toBeVisible()
-    await dialog.getByRole('button', { exact: true, name: 'Cancel' }).press('Enter')
-    await expect(dialog).toBeHidden()
+    await Fixture.pressControl(dialog.getByRole('button', { exact: true, name: 'Cancel' }))
+    await expect(dialog).toBeHidden({ timeout: 10_000 })
 
     await SimpleBrowser.setUrl(page, privateUrl)
     await expect(dialog).toBeVisible()

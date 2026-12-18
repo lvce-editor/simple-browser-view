@@ -25,7 +25,14 @@ for (const file of files) {
     continue
   }
   const profile = await mkdtemp(join(tmpdir(), 'simple-browser-e2e-'))
-  const env = { ...process.env, SIMPLE_BROWSER_TEST_NAME: file, SIMPLE_BROWSER_TEST_PROFILE: profile, XDG_DOWNLOAD_DIR: join(profile, 'downloads') }
+  const env = {
+    ...process.env,
+    // Print a native stack trace if Electron crashes; the app does not start a crash reporter, which would disable this.
+    ELECTRON_ENABLE_STACK_DUMPING: '1',
+    SIMPLE_BROWSER_TEST_NAME: file,
+    SIMPLE_BROWSER_TEST_PROFILE: profile,
+    XDG_DOWNLOAD_DIR: join(profile, 'downloads'),
+  }
   await mkdir(env.XDG_DOWNLOAD_DIR, { recursive: true })
   for (const kind of ['CONFIG', 'DATA', 'CACHE', 'STATE']) env[`XDG_${kind}_HOME`] = join(profile, kind.toLowerCase())
   for (const name of ['lvce', 'lvce-oss']) {
