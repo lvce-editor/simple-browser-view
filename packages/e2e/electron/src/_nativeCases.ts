@@ -54,9 +54,7 @@ const cases: Partial<Record<string, (fixture: NativeFixture) => Promise<void>>> 
   'devtools-menu': async ({ choose, electronApp, expect, guest, openMenu }): Promise<void> => {
     const entries = await openMenu('h1')
     expect(entries.some((item) => item.label === 'Toggle Developer Tools')).toBe(true)
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} choose start\n`)
     await choose('Toggle Developer Tools')
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} choose done\n`)
     await expect
       .poll(() =>
         electronApp.evaluate(
@@ -74,9 +72,7 @@ const cases: Partial<Record<string, (fixture: NativeFixture) => Promise<void>>> 
   'devtools-origin': async ({ choose, electronApp, expect, guest, newTab, openMenu }): Promise<void> => {
     await openMenu('h1')
     const other = await newTab('/two')
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} choose start\n`)
     await choose('Toggle Developer Tools')
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} choose done\n`)
     await expect
       .poll(() =>
         electronApp.evaluate(
@@ -135,9 +131,7 @@ const cases: Partial<Record<string, (fixture: NativeFixture) => Promise<void>>> 
     const entries = await openMenu('h1')
     expect(entries.some((item) => item.label === 'Toggle Developer Tools')).toBe(true)
     const expected = await electronApp.evaluate(() => globalThis['browserContextCoordinates'])
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} choose start\n`)
     await choose('Inspect Element')
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} choose done\n`)
     await expect.poll(() => electronApp.evaluate(() => globalThis['browserInspection'])).toEqual(expected)
     await expect
       .poll(() =>
@@ -164,9 +158,7 @@ const cases: Partial<Record<string, (fixture: NativeFixture) => Promise<void>>> 
     const entries = await openMenu('h1')
     expect(entries.some((item) => item.label === 'Toggle Developer Tools')).toBe(true)
     const expected = await electronApp.evaluate(() => globalThis['browserContextCoordinates'])
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} choose start\n`)
     await choose('Inspect Element')
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} choose done\n`)
     await expect.poll(() => electronApp.evaluate(() => globalThis['browserInspection'])).toEqual(expected)
     await expect
       .poll(() =>
@@ -257,34 +249,32 @@ export const run = async (context: ElectronTestContext, scenario: string): Promi
   try {
     const runCase = cases[scenario]
     if (!runCase) throw new Error('Unknown browser scenario: ' + scenario)
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} case start\n`)
     await runCase({ ...fixture, choose, openMenu })
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} case done\n`)
   } catch (error) {
     failure = await Fixture.explainFailure(electronApp, error)
   }
   try {
     if (Fixture.isRunning(electronApp)) {
-      process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} teardown evaluate start\n`)
+      // Leave guest DevTools open: closing them while the frontend is still initializing (about 0.4s after
+      // Toggle Developer Tools or Inspect Element) crashes Electron 44 with SIGTRAP. Every case runs in a fresh
+      // Electron process that the launcher closes afterwards, and abnormal exits are still reported by the fixture.
       await electronApp.evaluate(({ BrowserWindow, Menu, webContents }, url) => {
         Menu.prototype.popup = globalThis['originalBrowserMenuPopup']
         BrowserWindow.getAllWindows()[0].webContents.setZoomLevel(0)
-        const guest = webContents.getAllWebContents().find((item) => item.getURL() === url)
-        guest?.closeDevTools()
-        guest?.setZoomLevel(0)
+        webContents
+          .getAllWebContents()
+          .find((item) => item.getURL() === url)
+          ?.setZoomLevel(0)
       }, guest.url())
-      process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} teardown evaluate done\n`)
     }
   } catch (error) {
     failure ??= await Fixture.explainFailure(electronApp, error)
   } finally {
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} fixture close start\n`)
     try {
       await fixture.close()
     } catch (error) {
       failure ??= await Fixture.explainFailure(electronApp, error)
     }
-    process.stderr.write(`[simple-browser-e2e] STEP ${Date.now()} fixture close done\n`)
   }
   if (failure !== undefined) throw failure
 }
