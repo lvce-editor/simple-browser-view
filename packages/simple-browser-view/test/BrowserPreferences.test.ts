@@ -14,7 +14,7 @@ beforeEach(() => {
 test('uses renderer-worker defaults when preferences are unset', async () => {
   jest.mocked(ParentRpc.invoke).mockResolvedValue(undefined)
 
-  await expect(BrowserPreferences.load()).resolves.toEqual({
+  await expect(BrowserPreferences.load()).resolves.toStrictEqual({
     audioIndicatorEnabled: true,
     chromeTheme: 'light',
     openExternalLinks: false,
@@ -40,7 +40,7 @@ test('reads configured simple browser preferences', async () => {
   }
   jest.mocked(ParentRpc.invoke).mockImplementation(async (_method: string, key: unknown) => values[String(key)])
 
-  await expect(BrowserPreferences.load()).resolves.toEqual({
+  await expect(BrowserPreferences.load()).resolves.toStrictEqual({
     audioIndicatorEnabled: false,
     chromeTheme: 'inherit',
     openExternalLinks: true,

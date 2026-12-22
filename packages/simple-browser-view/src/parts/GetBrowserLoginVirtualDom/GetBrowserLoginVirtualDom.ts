@@ -51,7 +51,6 @@ const labelNode: VirtualDomNode = {
 
 const usernameInputNode: VirtualDomNode = {
   autocomplete: 'username',
-  autoFocus: true,
   childCount: 0,
   className: loginInputClassName,
   name: 'username',

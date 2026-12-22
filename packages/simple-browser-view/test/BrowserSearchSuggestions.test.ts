@@ -14,7 +14,7 @@ beforeEach(() => {
 test('requests google suggestions through the shared process and keeps the first seven strings', async () => {
   jest.mocked(SharedProcess.invoke).mockResolvedValue(['cheese', ['a', '', 1, 'b', 'c', 'd', 'e', 'f', 'g', 'h']])
 
-  await expect(BrowserSearchSuggestions.get('cheese burger')).resolves.toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g'])
+  await expect(BrowserSearchSuggestions.get('cheese burger')).resolves.toStrictEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g'])
   expect(SharedProcess.invoke).toHaveBeenCalledWith(
     'ElectronNet.getJson',
     'https://suggestqueries.google.com/complete/search?client=chrome&hl=en&q=cheese%20burger',
@@ -24,5 +24,5 @@ test('requests google suggestions through the shared process and keeps the first
 test('ignores malformed provider responses', async () => {
   jest.mocked(SharedProcess.invoke).mockResolvedValue({ suggestions: [] })
 
-  await expect(BrowserSearchSuggestions.get('cheese')).resolves.toEqual([])
+  await expect(BrowserSearchSuggestions.get('cheese')).resolves.toStrictEqual([])
 })

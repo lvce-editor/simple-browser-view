@@ -35,7 +35,7 @@ test('captures a page as virtual dom and stylesheet text', async () => {
     url: 'https://docs.example.com/guide',
   })
 
-  await expect(SimpleBrowserPageSnapshot.capture(12)).resolves.toEqual({
+  await expect(SimpleBrowserPageSnapshot.capture(12)).resolves.toStrictEqual({
     css: '.card { color: red; }',
     dom: [
       {

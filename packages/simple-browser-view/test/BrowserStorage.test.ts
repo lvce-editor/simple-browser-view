@@ -14,7 +14,7 @@ beforeEach(() => {
 test('reads and writes local storage json through the renderer worker', async () => {
   jest.mocked(ParentRpc.invoke).mockResolvedValue(['value'])
 
-  await expect(BrowserStorage.getLocalJson('key')).resolves.toEqual(['value'])
+  await expect(BrowserStorage.getLocalJson('key')).resolves.toStrictEqual(['value'])
   await BrowserStorage.setLocalJson('key', ['other'])
 
   expect(ParentRpc.invoke).toHaveBeenNthCalledWith(1, 'LocalStorage.getJson', 'key')
@@ -24,7 +24,7 @@ test('reads and writes local storage json through the renderer worker', async ()
 test('reads and writes indexed db values through the simple browser host', async () => {
   jest.mocked(ParentRpc.invoke).mockResolvedValue([{ date: 1, url: 'https://example.com' }])
 
-  await expect(BrowserStorage.getKeyValue('history')).resolves.toEqual([{ date: 1, url: 'https://example.com' }])
+  await expect(BrowserStorage.getKeyValue('history')).resolves.toStrictEqual([{ date: 1, url: 'https://example.com' }])
   await BrowserStorage.setKeyValue('history', [])
 
   expect(ParentRpc.invoke).toHaveBeenNthCalledWith(1, 'SimpleBrowserHost.getKeyValue', 'history')

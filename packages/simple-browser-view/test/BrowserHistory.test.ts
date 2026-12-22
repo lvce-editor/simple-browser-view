@@ -22,7 +22,7 @@ test('loads valid entries sorted from newest to oldest', async () => {
     { date: 'invalid', url: 'https://invalid.example' },
   ])
 
-  await expect(BrowserHistory.load()).resolves.toEqual([
+  await expect(BrowserHistory.load()).resolves.toStrictEqual([
     { date: 300, url: 'https://newer.example/path' },
     { date: 100, url: 'https://older.example/path' },
   ])
@@ -32,13 +32,13 @@ test('loads valid entries sorted from newest to oldest', async () => {
 test('returns an empty list when storage cannot be read', async () => {
   jest.mocked(BrowserStorage.getLocalJson).mockRejectedValue(new Error('storage unavailable'))
 
-  await expect(BrowserHistory.load()).resolves.toEqual([])
+  await expect(BrowserHistory.load()).resolves.toStrictEqual([])
 })
 
 test('adds an http visit in date order', () => {
   const entries = [{ date: 100, url: 'https://older.example' }]
 
-  expect(BrowserHistory.add(entries, 'http://newer.example/path', 200)).toEqual([
+  expect(BrowserHistory.add(entries, 'http://newer.example/path', 200)).toStrictEqual([
     { date: 200, url: 'http://newer.example/path' },
     { date: 100, url: 'https://older.example' },
   ])
@@ -56,7 +56,7 @@ test('removes one entry by index', () => {
     { date: 100, url: 'https://older.example' },
   ]
 
-  expect(BrowserHistory.remove(entries, '0')).toEqual([{ date: 100, url: 'https://older.example' }])
+  expect(BrowserHistory.remove(entries, '0')).toStrictEqual([{ date: 100, url: 'https://older.example' }])
 })
 
 test('ignores an invalid removal index', () => {
@@ -68,7 +68,7 @@ test('ignores an invalid removal index', () => {
 test('records an entry against the latest stored history', async () => {
   jest.mocked(BrowserStorage.getKeyValue).mockResolvedValue([{ date: 100, url: 'https://older.example' }])
 
-  await expect(BrowserHistory.record('https://newer.example', 200)).resolves.toEqual([
+  await expect(BrowserHistory.record('https://newer.example', 200)).resolves.toStrictEqual([
     { date: 200, url: 'https://newer.example' },
     { date: 100, url: 'https://older.example' },
   ])
@@ -85,7 +85,7 @@ test('removes the selected entry from the latest stored history', async () => {
     { date: 100, url: 'https://oldest.example' },
   ])
 
-  await expect(BrowserHistory.removeEntry({ date: 200, url: 'https://selected.example' })).resolves.toEqual([
+  await expect(BrowserHistory.removeEntry({ date: 200, url: 'https://selected.example' })).resolves.toStrictEqual([
     { date: 300, url: 'https://newest.example' },
     { date: 100, url: 'https://oldest.example' },
   ])
@@ -95,14 +95,14 @@ test('storage write failures do not break history recording', async () => {
   jest.mocked(BrowserStorage.getLocalJson).mockResolvedValue([])
   jest.mocked(BrowserStorage.setKeyValue).mockRejectedValue(new Error('storage full'))
 
-  await expect(BrowserHistory.record('https://example.com', 100)).resolves.toEqual([{ date: 100, url: 'https://example.com' }])
+  await expect(BrowserHistory.record('https://example.com', 100)).resolves.toStrictEqual([{ date: 100, url: 'https://example.com' }])
 })
 
 test('migrates existing local-storage history into IndexedDB', async () => {
   jest.mocked(BrowserStorage.getKeyValue).mockResolvedValue(undefined)
   jest.mocked(BrowserStorage.getLocalJson).mockResolvedValue([{ date: 100, url: 'https://existing.example' }])
 
-  await expect(BrowserHistory.load()).resolves.toEqual([{ date: 100, url: 'https://existing.example' }])
+  await expect(BrowserHistory.load()).resolves.toStrictEqual([{ date: 100, url: 'https://existing.example' }])
   expect(BrowserStorage.setKeyValue).toHaveBeenCalledWith('simple-browser-history-v2', [{ date: 100, url: 'https://existing.example' }])
 })
 

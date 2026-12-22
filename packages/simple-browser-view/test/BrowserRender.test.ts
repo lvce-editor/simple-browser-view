@@ -25,7 +25,7 @@ test('diffs, renders and commits the latest state', () => {
   const commands = BrowserRender.render2(uid, diff)
   expect(commands.length).toBeGreaterThan(0)
   expect(BrowserViewStates.get(uid).oldState).toBe(newState)
-  expect(BrowserRender.diff2(uid)).toEqual([])
+  expect(BrowserRender.diff2(uid)).toStrictEqual([])
   expect(BrowserRender.getTitle(uid)).toBe('Example')
 
   BrowserRender.forget(uid)
@@ -36,7 +36,7 @@ test('returns no differences for identical states', () => {
   const uid = 8102
   const state = createDefaultBrowserViewState(uid, '', 0, 0, 100, 100)
   BrowserViewStates.set(uid, state, state)
-  expect(BrowserRender.diff2(uid)).toEqual([])
+  expect(BrowserRender.diff2(uid)).toStrictEqual([])
   BrowserViewStates.dispose(uid)
 })
 

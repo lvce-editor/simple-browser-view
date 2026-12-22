@@ -63,9 +63,9 @@ test('ignores updates for unknown views', () => {
 
 test('parses web contents events with and without a view id', () => {
   const state = createState()
-  expect(BrowserTabs.parseWebContentsEvent(state, 12, 'title')).toEqual([12, 'title'])
-  expect(BrowserTabs.parseWebContentsEvent(state, '12', 'title')).toEqual([12, 'title'])
-  expect(BrowserTabs.parseWebContentsEvent(state, 'title')).toEqual([11, 'title'])
+  expect(BrowserTabs.parseWebContentsEvent(state, 12, 'title')).toStrictEqual([12, 'title'])
+  expect(BrowserTabs.parseWebContentsEvent(state, '12', 'title')).toStrictEqual([12, 'title'])
+  expect(BrowserTabs.parseWebContentsEvent(state, 'title')).toStrictEqual([11, 'title'])
 })
 
 test('sets the title of preview child tabs', () => {

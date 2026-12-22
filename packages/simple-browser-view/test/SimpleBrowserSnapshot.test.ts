@@ -22,7 +22,7 @@ test('creates a png object url from captured bytes', async () => {
   expect(createObjectUrl).toHaveBeenCalledTimes(1)
   const blob = createObjectUrl.mock.calls[0][0]
   expect(blob.type).toBe('image/png')
-  await expect(blob.arrayBuffer()).resolves.toEqual(bytes.buffer)
+  await expect(blob.arrayBuffer()).resolves.toStrictEqual(bytes.buffer)
 })
 
 test('revokes a snapshot object url', () => {

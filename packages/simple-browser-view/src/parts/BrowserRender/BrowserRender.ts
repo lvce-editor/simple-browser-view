@@ -25,12 +25,13 @@ export const diff2 = (uid: number): readonly number[] => {
 }
 
 export const render2 = (uid: number, diffResult: readonly number[]): readonly RenderCommand[] => {
+  const pendingDiffs = [...new Set([...diffResult, ...diff2(uid)])]
   const { newState, oldState } = BrowserViewStates.get(uid)
   BrowserViewStates.set(uid, newState, newState)
   const pending = pendingAfterRender.get(uid)
   pendingAfterRender.set(uid, { newState, oldState: pending?.oldState ?? oldState })
   const commands: RenderCommand[] = []
-  for (const index of diffResult) {
+  for (const index of pendingDiffs) {
     const renderer = getItemAtIndex(BrowserRenderers.renderers, index)
     if (renderer) {
       commands.push(...renderer.apply(oldState, newState))
