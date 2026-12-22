@@ -21,14 +21,16 @@ test('loads normalized visited sites', async () => {
     { favicon: 'javascript:alert(1)', origin: 'https://invalid.example' },
   ])
 
-  await expect(BrowserVisitedSites.load()).resolves.toEqual([{ favicon: 'https://soundcloud.com/favicon.ico', origin: 'https://soundcloud.com' }])
+  await expect(BrowserVisitedSites.load()).resolves.toStrictEqual([
+    { favicon: 'https://soundcloud.com/favicon.ico', origin: 'https://soundcloud.com' },
+  ])
   expect(BrowserStorage.getLocalJson).toHaveBeenCalledWith('simple-browser-visited-sites')
 })
 
 test('returns an empty list when storage cannot be read', async () => {
   jest.mocked(BrowserStorage.getLocalJson).mockRejectedValue(new Error('storage unavailable'))
 
-  await expect(BrowserVisitedSites.load()).resolves.toEqual([])
+  await expect(BrowserVisitedSites.load()).resolves.toStrictEqual([])
 })
 
 test('adds the latest favicon once per origin', () => {
@@ -37,7 +39,7 @@ test('adds the latest favicon once per origin', () => {
     { favicon: 'https://example.com/favicon.ico', origin: 'https://example.com' },
   ]
 
-  expect(BrowserVisitedSites.add(sites, 'https://soundcloud.com/discover', 'https://soundcloud.com/new-favicon.ico')).toEqual([
+  expect(BrowserVisitedSites.add(sites, 'https://soundcloud.com/discover', 'https://soundcloud.com/new-favicon.ico')).toStrictEqual([
     { favicon: 'https://soundcloud.com/new-favicon.ico', origin: 'https://soundcloud.com' },
     { favicon: 'https://example.com/favicon.ico', origin: 'https://example.com' },
   ])
@@ -56,7 +58,7 @@ test('finds matching origins and includes their favicon', () => {
     { favicon: 'https://example.com/favicon.ico', origin: 'https://example.com' },
   ]
 
-  expect(BrowserVisitedSites.getSuggestions(sites, 'sound')).toEqual([
+  expect(BrowserVisitedSites.getSuggestions(sites, 'sound')).toStrictEqual([
     {
       favicon: 'https://soundcloud.com/favicon.ico',
       type: 'url',

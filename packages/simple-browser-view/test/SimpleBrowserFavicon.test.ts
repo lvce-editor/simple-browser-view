@@ -21,7 +21,7 @@ test('creates an object url from transferred favicon bytes', async () => {
   expect(SimpleBrowserFavicon.create(favicon)).toBe('blob:https://example.com/favicon')
   const blob = createObjectUrl.mock.calls[0][0]
   expect(blob.type).toBe('image/png')
-  await expect(blob.arrayBuffer()).resolves.toEqual(new Uint8Array([0, 1, 2]).buffer)
+  await expect(blob.arrayBuffer()).resolves.toStrictEqual(new Uint8Array([0, 1, 2]).buffer)
 })
 
 test('keeps an unfetched favicon url as-is', () => {

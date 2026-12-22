@@ -22,5 +22,5 @@ test('loads the initial key bindings from the renderer worker', async () => {
 test('treats a malformed response as no key bindings', async () => {
   jest.mocked(ParentRpc.invoke).mockResolvedValue(undefined)
 
-  await expect(KeyBindingsInitial.getKeyBindings()).resolves.toEqual([])
+  await expect(KeyBindingsInitial.getKeyBindings()).resolves.toStrictEqual([])
 })

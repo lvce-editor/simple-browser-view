@@ -114,7 +114,7 @@ test('renders suggestions incrementally without taking keyboard focus', () => {
 
   const commands = apply(BrowserRenderers.renderDom, state, newState)
 
-  expect(commands[0].slice(0, 2)).toEqual(['Viewlet.setTreePatches', 42])
+  expect(commands[0].slice(0, 2)).toStrictEqual(['Viewlet.setTreePatches', 42])
   expect(commands[0][2]).not.toHaveLength(0)
   expect(commands.some((command) => command[0] === 'Viewlet.focusElementByName')).toBe(false)
 })
@@ -128,7 +128,7 @@ test('renders the initial dom in full', () => {
   const commands = apply(BrowserRenderers.renderDom, oldState, state)
 
   expect(commands).toHaveLength(1)
-  expect(commands[0].slice(0, 2)).toEqual(['Viewlet.setDom2', 42])
+  expect(commands[0].slice(0, 2)).toStrictEqual(['Viewlet.setDom2', 42])
 })
 
 test('keeps the browser root when adding history suggestions without an inline completion', () => {
@@ -137,9 +137,9 @@ test('keeps the browser root when adding history suggestions without an inline c
 
   const commands = apply(BrowserRenderers.renderDom, oldState, newState)
 
-  expect(commands[0].slice(0, 2)).toEqual(['Viewlet.setTreePatches', 42])
+  expect(commands[0].slice(0, 2)).toStrictEqual(['Viewlet.setTreePatches', 42])
   const suggestionsNode = expect.objectContaining({ className: 'SimpleBrowserSuggestions' })
-  expect(commands[0][2]).toEqual([expect.objectContaining({ nodes: expect.arrayContaining([suggestionsNode]), type: 6 })])
+  expect(commands[0][2]).toStrictEqual([expect.objectContaining({ nodes: expect.arrayContaining([suggestionsNode]), type: 6 })])
 })
 
 test('does not focus the address input after suggestions close', () => {
@@ -158,14 +158,14 @@ test('synchronizes the native address value when selecting another tab', () => {
   const newState = { ...state, browserViewId: 13, inputValue: '' }
 
   expect(isEqual(BrowserRenderers.renderAddressValue, oldState, newState)).toBe(false)
-  expect(apply(BrowserRenderers.renderAddressValue, oldState, newState)).toEqual([['Viewlet.setValueByName', 42, 'simple-browser-address', '']])
+  expect(apply(BrowserRenderers.renderAddressValue, oldState, newState)).toStrictEqual([['Viewlet.setValueByName', 42, 'simple-browser-address', '']])
 })
 
 test('synchronizes the address after navigation in the current tab', () => {
   const newState = { ...state, iframeSrc: 'https://other.example', inputValue: 'https://other.example' }
 
   expect(isEqual(BrowserRenderers.renderAddressValue, state, newState)).toBe(false)
-  expect(apply(BrowserRenderers.renderAddressValue, state, newState)).toEqual([
+  expect(apply(BrowserRenderers.renderAddressValue, state, newState)).toStrictEqual([
     ['Viewlet.setValueByName', 42, 'simple-browser-address', 'https://other.example'],
   ])
 })
@@ -189,7 +189,7 @@ test('focuses the address input for a new empty tab', () => {
   const newState = { ...state, focusAddressVersion: 1 }
 
   expect(isEqual(BrowserRenderers.renderFocusAddress, oldState, newState)).toBe(false)
-  expect(apply(BrowserRenderers.renderFocusAddress, oldState, newState)).toEqual([['Viewlet.focusElementByName', 42, 'simple-browser-address']])
+  expect(apply(BrowserRenderers.renderFocusAddress, oldState, newState)).toStrictEqual([['Viewlet.focusElementByName', 42, 'simple-browser-address']])
 })
 
 test('adopts scoped css while a cached page preview is visible', () => {
@@ -201,7 +201,7 @@ test('adopts scoped css while a cached page preview is visible', () => {
   const newState = { ...oldState, tabs: [{ browserViewId: 18, pageSnapshot }] }
 
   expect(isEqual(BrowserRenderers.renderPageSnapshotCss, oldState, newState)).toBe(false)
-  expect(apply(BrowserRenderers.renderPageSnapshotCss, oldState, newState)).toEqual([
+  expect(apply(BrowserRenderers.renderPageSnapshotCss, oldState, newState)).toStrictEqual([
     ['Viewlet.setCss', 'simple-browser-preview-42', '.SimpleBrowserPreview {\n.card { color: red; }\n}'],
   ])
 })
@@ -214,7 +214,7 @@ test('removes cached page css when the real page becomes visible', () => {
   const oldState = { ...state, selectedTabIndex: 0, tabs: [{ browserViewId: 18, pageSnapshot }] }
   const newState = { ...oldState, tabs: [{ browserViewId: 18 }] }
 
-  expect(apply(BrowserRenderers.renderPageSnapshotCss, oldState, newState)).toEqual([['Viewlet.setCss', 'simple-browser-preview-42', '']])
+  expect(apply(BrowserRenderers.renderPageSnapshotCss, oldState, newState)).toStrictEqual([['Viewlet.setCss', 'simple-browser-preview-42', '']])
 })
 
 test('routes the browser menu button click with its bottom-edge coordinates', async () => {
@@ -269,14 +269,14 @@ test('routes tab context-menu events with the tab index and pointer coordinates'
     (candidate) => candidate.name === DomEventListenerFunctions.HandleContextMenuSimpleBrowserTab,
   )
 
-  expect(listener).toEqual({
+  expect(listener).toStrictEqual({
     name: DomEventListenerFunctions.HandleContextMenuSimpleBrowserTab,
     params: ['handleTabContextMenu', 'event.currentTarget.dataset.index', 'event.clientX', 'event.clientY'],
   })
 })
 
 test('routes tab pointer events to show and hide the rich hover', async () => {
-  expect(RenderBrowserEventListeners.renderBrowserEventListeners()).toEqual(
+  expect(RenderBrowserEventListeners.renderBrowserEventListeners()).toStrictEqual(
     expect.arrayContaining([
       {
         name: DomEventListenerFunctions.HandlePointerOverSimpleBrowserTab,
@@ -301,7 +301,7 @@ test('routes tab pointer events to show and hide the rich hover', async () => {
 })
 
 test('routes tab list pointer events for freezing and restoring tab sizing', async () => {
-  expect(RenderBrowserEventListeners.renderBrowserEventListeners()).toEqual(
+  expect(RenderBrowserEventListeners.renderBrowserEventListeners()).toStrictEqual(
     expect.arrayContaining([
       {
         name: DomEventListenerFunctions.HandlePointerOverSimpleBrowserTabs,
@@ -339,7 +339,7 @@ test('tab action pointer presses dismiss the hover without selecting the tab', a
 })
 
 test('registers the worker-owned address focus and blur listeners', async () => {
-  expect(RenderBrowserEventListeners.renderBrowserEventListeners()).toEqual(
+  expect(RenderBrowserEventListeners.renderBrowserEventListeners()).toStrictEqual(
     expect.arrayContaining([
       { name: 'handleAddressFocus', params: ['handleAddressFocus', 'event.target.value'] },
       { name: 'handleAddressBlur', params: ['handleAddressBlur'] },
@@ -360,8 +360,8 @@ test('patches web preview tab hover without replacing the live preview or close 
   }
   const newState = { ...oldState, tabWidth: 158 }
   const commands = apply(BrowserRenderers.renderDom, oldState, newState)
-  expect(commands[0].slice(0, 2)).toEqual(['Viewlet.setTreePatches', 42])
-  expect(commands[0][2]).toEqual([
+  expect(commands[0].slice(0, 2)).toStrictEqual(['Viewlet.setTreePatches', 42])
+  expect(commands[0][2]).toStrictEqual([
     { index: 0, type: 7 },
     expect.objectContaining({ key: 'className', value: 'SimpleBrowserTabs SimpleBrowserTabsFrozen' }),
     expect.objectContaining({ key: 'style', value: '--SimpleBrowserTabWidth: 158px;' }),

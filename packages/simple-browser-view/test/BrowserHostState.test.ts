@@ -10,7 +10,7 @@ test('returns the state the renderer worker mirrors', () => {
     BrowserTabs.createTab({ browserViewId: 6, iframeSrc: 'https://c.example', inputValue: 'https://c.example' }),
   ]
   const state = BrowserTabs.activateTab(createDefaultBrowserViewState(9201, '', 0, 0, 100, 100), tabs, 2)
-  expect(BrowserHostState.getHostState(state)).toEqual({
+  expect(BrowserHostState.getHostState(state)).toStrictEqual({
     browserViewId: 6,
     browserViewIds: [4, 6],
     chromeTheme: 'light',

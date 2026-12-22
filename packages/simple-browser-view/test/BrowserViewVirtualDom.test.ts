@@ -70,7 +70,7 @@ test('renders a snapshot below the browser header', () => {
   })
 
   expect(dom[0].childCount).toBe(3)
-  expect(dom.slice(-2)).toEqual([
+  expect(dom.slice(-2)).toStrictEqual([
     {
       childCount: 1,
       className: 'SimpleBrowserSnapshotWrapper',
@@ -213,7 +213,7 @@ test('renders a cached page snapshot through the virtual dom', () => {
     inert: true,
     type: VirtualDomElements.Div,
   })
-  expect(dom.slice(-2)).toEqual(pageSnapshotDom)
+  expect(dom.slice(-2)).toStrictEqual(pageSnapshotDom)
 })
 
 test('names the address input so focus can be restored after rendering', () => {
@@ -426,7 +426,7 @@ test('renders selectable tabs with favicon, title, close, and new tab controls',
     }),
   )
   const tabIndex = dom.findIndex((node) => node.className === 'SimpleBrowserTab SimpleBrowserTabSelected')
-  expect(dom.slice(tabIndex, tabIndex + 6)).toEqual([
+  expect(dom.slice(tabIndex, tabIndex + 6)).toStrictEqual([
     expect.objectContaining({ childCount: 4, className: 'SimpleBrowserTab SimpleBrowserTabSelected' }),
     { childCount: 1, className: 'SimpleBrowserTabFaviconWrapper', type: VirtualDomElements.Div },
     {
@@ -484,7 +484,7 @@ test('renders a history icon for history tabs without changing website favicons'
   })
 
   const historyTabIndex = dom.findIndex((node) => node.className === 'SimpleBrowserTab SimpleBrowserTabSelected')
-  expect(dom.slice(historyTabIndex, historyTabIndex + 5)).toEqual([
+  expect(dom.slice(historyTabIndex, historyTabIndex + 5)).toStrictEqual([
     expect.objectContaining({ childCount: 3, className: 'SimpleBrowserTab SimpleBrowserTabSelected' }),
     { childCount: 1, className: 'SimpleBrowserTabFaviconWrapper', type: VirtualDomElements.Div },
     {
@@ -585,7 +585,7 @@ test('wraps the fallback favicon in the same fixed-size container', () => {
   })
 
   const tabIndex = dom.findIndex((node) => node.className === 'SimpleBrowserTab SimpleBrowserTabSelected')
-  expect(dom.slice(tabIndex, tabIndex + 5)).toEqual([
+  expect(dom.slice(tabIndex, tabIndex + 5)).toStrictEqual([
     expect.objectContaining({ childCount: 3, className: 'SimpleBrowserTab SimpleBrowserTabSelected' }),
     { childCount: 1, className: 'SimpleBrowserTabFaviconWrapper', type: VirtualDomElements.Div },
     { ariaHidden: true, childCount: 1, className: 'SimpleBrowserTabFavicon SimpleBrowserTabFaviconFallback', type: VirtualDomElements.Span },

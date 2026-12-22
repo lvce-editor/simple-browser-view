@@ -44,7 +44,7 @@ test('invoke - handles multiple arguments of different types', async () => {
   ParentRpc.set(mockRpc)
   const args = [1, 'string', true, { key: 'value' }, [1, 2, 3]]
   await ParentRpc.invoke('test.command', ...args)
-  expect(capturedArgs).toEqual(args)
+  expect(capturedArgs).toStrictEqual(args)
 })
 
 test('invokeAndTransfer - successfully transfers data', async () => {

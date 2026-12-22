@@ -8,7 +8,7 @@ test('saves the url, selected tab and tabs', () => {
     BrowserTabs.createTab({ browserViewId: 3, faviconUrl: 'https://example.com/favicon.ico', iframeSrc: 'https://example.com', title: 'Example' }),
   ]
   const state = BrowserTabs.activateTab(createDefaultBrowserViewState(1, '', 0, 0, 100, 100), tabs, 0)
-  expect(BrowserSavedState.saveState(state)).toEqual({
+  expect(BrowserSavedState.saveState(state)).toStrictEqual({
     iframeSrc: 'https://example.com',
     selectedTabIndex: 0,
     tabs: [{ favicon: 'https://example.com/favicon.ico', iframeSrc: 'https://example.com', inputValue: '', title: 'Example' }],
@@ -29,8 +29,8 @@ test('restores tabs without native views and drops blob favicons', () => {
 })
 
 test('ignores malformed saved state', () => {
-  expect(BrowserSavedState.getTabs(undefined)).toEqual([])
-  expect(BrowserSavedState.getTabs({ tabs: 'x' })).toEqual([])
+  expect(BrowserSavedState.getTabs(undefined)).toStrictEqual([])
+  expect(BrowserSavedState.getTabs({ tabs: 'x' })).toStrictEqual([])
 })
 
 test('clamps the selected tab index', () => {
