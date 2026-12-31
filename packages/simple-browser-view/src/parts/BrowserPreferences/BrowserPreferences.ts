@@ -33,15 +33,15 @@ const normalizeShortcuts = (value: unknown): readonly SearchShortcut[] => {
 // The renderer worker read these synchronously; the worker loads them once per load/settings change.
 export const load = async (): Promise<BrowserPreferences> => {
   const [chromeTheme, shortcuts, audioIndicatorEnabled, suggestionsEnabled, tabsEnabled, tabHoverEnabled, unloadTabs, openExternalLinks] =
-    await Promise.all([
-      Preferences.get('simpleBrowser.chromeTheme'),
-      Preferences.get('simpleBrowser.shortcuts'),
-      Preferences.get('simpleBrowser.audioIndicator.enabled'),
-      Preferences.get('simpleBrowser.suggestions'),
-      Preferences.get('simpleBrowser.tabs.enabled'),
-      Preferences.get('simpleBrowser.tabHover.enabled'),
-      Preferences.get('simpleBrowser.unloadTabs'),
-      Preferences.get('simpleBrowser.openExternalLinks'),
+    await Preferences.getMany([
+      'simpleBrowser.chromeTheme',
+      'simpleBrowser.shortcuts',
+      'simpleBrowser.audioIndicator.enabled',
+      'simpleBrowser.suggestions',
+      'simpleBrowser.tabs.enabled',
+      'simpleBrowser.tabHover.enabled',
+      'simpleBrowser.unloadTabs',
+      'simpleBrowser.openExternalLinks',
     ])
   return {
     audioIndicatorEnabled: audioIndicatorEnabled !== false,
