@@ -12,7 +12,7 @@ beforeEach(() => {
 })
 
 test('uses renderer-worker defaults when preferences are unset', async () => {
-  jest.mocked(ParentRpc.invoke).mockResolvedValue(undefined)
+  jest.mocked(ParentRpc.invoke).mockImplementation(async (_method: string, keys: unknown) => (keys as readonly string[]).map(() => undefined))
 
   await expect(BrowserPreferences.load()).resolves.toStrictEqual({
     audioIndicatorEnabled: true,
@@ -24,7 +24,17 @@ test('uses renderer-worker defaults when preferences are unset', async () => {
     tabsEnabled: true,
     unloadTabs: false,
   })
-  expect(ParentRpc.invoke).toHaveBeenCalledWith('Preferences.get', 'simpleBrowser.chromeTheme')
+  expect(ParentRpc.invoke).toHaveBeenCalledTimes(1)
+  expect(ParentRpc.invoke).toHaveBeenCalledWith('Preferences.getMany', [
+    'simpleBrowser.chromeTheme',
+    'simpleBrowser.shortcuts',
+    'simpleBrowser.audioIndicator.enabled',
+    'simpleBrowser.suggestions',
+    'simpleBrowser.tabs.enabled',
+    'simpleBrowser.tabHover.enabled',
+    'simpleBrowser.unloadTabs',
+    'simpleBrowser.openExternalLinks',
+  ])
 })
 
 test('reads configured simple browser preferences', async () => {
@@ -38,7 +48,7 @@ test('reads configured simple browser preferences', async () => {
     'simpleBrowser.tabs.enabled': false,
     'simpleBrowser.unloadTabs': true,
   }
-  jest.mocked(ParentRpc.invoke).mockImplementation(async (_method: string, key: unknown) => values[String(key)])
+  jest.mocked(ParentRpc.invoke).mockImplementation(async (_method: string, keys: unknown) => (keys as readonly string[]).map((key) => values[key]))
 
   await expect(BrowserPreferences.load()).resolves.toStrictEqual({
     audioIndicatorEnabled: false,
